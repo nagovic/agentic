@@ -1,0 +1,16 @@
+{
+  "name": "agentic",
+  "version": "1.0.0",
+  "description": "Tech-stack-agnostic agent setup for Antigravity, Claude, and Copilot with AI interrogation, streak slicing, TDD, and gatekeeper reviewer.",
+  "workflow": {
+    "phases": [
+      "interview_and_clarify",
+      "streak_decomposition",
+      "tdd_cycle",
+      "code_review"
+    ],
+    "tdd": {
+      "phases": ["red", "green", "refactor"]
+    }
+  }
+}
