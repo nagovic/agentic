@@ -43,10 +43,11 @@ Whenever you interact with the agent, the flow runs as follows:
 2. Agent enters INTERVIEW MODE:
    - "How will sessions be stored (JWT vs Redis session)?"
    - "What is the token expiration and renewal policy?"
+   - "Are specific performance metrics required (e.g. hash computation latency, throughput)?" (Optional)
    - "What is explicitly out of scope (e.g., OAuth/SSO)?"
    │
    ▼
-3. Agent writes `specs/auth-spec.md` with acceptance criteria and vertical STREAKS:
+3. Agent writes `specs/auth-spec.md` with acceptance criteria, optional metrics, and vertical STREAKS:
    - [ ] Streak 1: Reject registration with invalid email format (400)
    - [ ] Streak 2: Hash password and store valid user
    - [ ] Streak 3: Login endpoint returning signed token
@@ -59,8 +60,9 @@ Whenever you interact with the agent, the flow runs as follows:
    │
    ▼
 5. REVIEWER GATE:
-   - Evaluates code against `templates/REVIEW_CHECKLIST.md`.
-   - Checks off the streak in `specs/auth-spec.md`.
+   - Evaluates code against `templates/REVIEW_CHECKLIST.md` (smells, metrics, regression).
+   - If changes requested: loops back to TDD cycle.
+   - If approved: checks off the streak in `specs/auth-spec.md`.
 ```
 
 ---

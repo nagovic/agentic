@@ -13,6 +13,7 @@ When the user introduces a new idea, feature, or bug fix, use this skill to chal
    - What is explicitly out of scope?
    - Where does state live and what are failure modes?
    - What are edge cases and security boundaries?
+   - **Performance & Resource Metrics**: Proactively analyze the domain and ask if metrics (e.g. latency, throughput, memory bounds) are required. Suggest 1–2 suitable candidates, but allow the user to easily bypass them if not needed.
 3. Convert answers into concrete acceptance criteria using the Given / When / Then format.
 4. Slice the story into small, vertical end-to-end testable streaks.
 5. Save the output to `specs/[feature-name]-spec.md` using `templates/STORY_TEMPLATE.md`.

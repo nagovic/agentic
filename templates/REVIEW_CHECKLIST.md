@@ -7,12 +7,21 @@ Evaluate the streak against this checklist before marking it complete or merging
 - [ ] Does the test assert specific behavior and error conditions, not just truthy/falsy values?
 - [ ] Does the test mock boundary services appropriately without mocking the logic under test?
 
-### 2. Implementation Hygiene
+### 2. Implementation Hygiene & Code Smells
 - [ ] Is the implementation minimal to satisfy the test (no gold-plating or speculative features)?
 - [ ] Are error boundaries and edge cases handled gracefully?
 - [ ] Is naming clear, consistent, and domain-appropriate?
+- [ ] **Code Smell Audit**: Is the code free of obvious smells?
+  - No duplicated logic (DRY)
+  - No oversized/bloated methods or parameter lists
+  - No inappropriate coupling, deep nesting, or hidden side effects
 
-### 3. Scope & Regression
+### 3. Performance & Resource Metrics (If Specified in Spec)
+- [ ] If performance metrics (e.g. latency, throughput, memory limits, $O(n)$ bounds) are defined in the spec, are they verified or benchmarked?
+- [ ] Are obvious performance regressions avoided (e.g. $N+1$ queries, redundant allocations, unbounded loops)?
+- [ ] *(Note: If no metrics are specified in the spec, mark N/A)*
+
+### 4. Scope & Regression
 - [ ] Did the changes stay strictly within the boundaries of the streak?
 - [ ] Do all existing tests in the suite continue to pass?
 - [ ] Are there any unaddressed TODOs or temporary bypasses?

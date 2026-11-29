@@ -12,6 +12,9 @@
   - *Challenge & Resolution*: Decided on short-lived JWT access tokens with refresh tokens in httpOnly cookies to maintain stateless backend services.
 - **Assumption 2**: Social login (OAuth) support.
   - *Challenge & Resolution*: Explicitly scoped out for initial release.
+- **Performance / Resource Metrics (Optional)**:
+  - *Requirement*: Password hashing (Argon2id/bcrypt) configured to execute within $200\text{ms} \pm 50\text{ms}$ to balance brute-force resistance against server load.
+  - *Status*: Accepted (Active metric verified in Streak 3).
 - **Out of Scope**:
   - OAuth / SSO (Google, GitHub)
   - Multi-factor authentication (MFA)

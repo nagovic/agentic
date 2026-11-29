@@ -10,6 +10,7 @@
 ## 2. Challenged Assumptions & Architectural Decisions
 - **Assumption 1**: [Challenge & Resolution]
 - **Assumption 2**: [Challenge & Resolution]
+- **Performance / Resource Metrics (Optional)**: [User-defined or suggested metrics (e.g. latency, throughput, memory), or "None / Bypassed"]
 - **Out of Scope**: [What we explicitly decided NOT to build]
 
 ---

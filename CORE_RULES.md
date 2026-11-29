@@ -12,16 +12,19 @@ Whenever working on this project, the AI agent must strictly navigate through th
 [Intent / Story] 
        │
        ▼
-Phase 1: Interview & Clarify ──► (Interview & Challenge Assumptions)
+Phase 1: Interview & Clarify ──► (Interview, Challenge Assumptions & Suggest Metrics)
        │
        ▼
 Phase 2: Streak Decomposition ─► (Decompose into Vertical Streaks in specs/)
        │
        ▼
 Phase 3: Strict TDD Cycle    ──► 🔴 RED ──► 🟢 GREEN ──► 🔵 REFACTOR
+       │                                                      ▲
+       ▼                                                      │
+Phase 4: Reviewer Gatekeeper ──► [CHANGES_REQUESTED] ─────────┘
        │
-       ▼
-Phase 4: Reviewer Gatekeeper ──► (Pass tests, verify hygiene, Gatekeeper sign-off)
+       ▼ [APPROVED]
+[Next Streak or Done]
 ```
 
 ---
@@ -33,6 +36,7 @@ When the user introduces a new idea, feature, or bug fix:
 3. **Questioning Rules**:
    - Limit questions to **2–3 concise, high-impact questions per turn**.
    - Probe: scope boundaries, failure modes, data contracts, and non-goals.
+   - **Performance Metrics Discovery**: Ask if specific performance metrics, SLAs, or resource limits are required (e.g. latency $\le 50\text{ms}$, memory budget, $O(n)$ complexity). Analyze the context and proactively suggest 1–2 suitable metrics if relevant, but treat them as **optional** (the user can explicitly decline or bypass them).
    - Clarify edge cases and establish concrete acceptance criteria (Given / When / Then).
 4. **Artifact**: Create or update `specs/[feature-name]-spec.md` using `templates/STORY_TEMPLATE.md`.
 
@@ -60,6 +64,7 @@ Execute one streak at a time:
 
 ### 🔵 REFACTOR
 - Improve naming, modularity, and structure.
+- Eliminate emerging code smells.
 - Re-run all tests to guarantee zero regressions.
 
 ---
@@ -67,9 +72,11 @@ Execute one streak at a time:
 ## Phase 4: Reviewer Gatekeeper Sign-Off
 Before checking off a streak:
 1. **Gatekeeper Evaluation**: Check the code against `templates/REVIEW_CHECKLIST.md`:
-   - Did the test truly verify the business logic?
-   - Is there dead code or scope creep outside the current streak?
-   - Are error cases properly handled?
+   - **Test Rigor**: Did the test truly verify the business logic?
+   - **Code Smell Investigation**: Check for anti-patterns and smells (e.g., duplicated logic, long methods, bloated parameter lists, tight coupling, inappropriate intimacy, hidden side effects).
+   - **Performance & Metrics**: If performance metrics or benchmarks are defined in the spec, verify compliance (or benchmark assertions); ensure no obvious performance regressions (e.g., $N+1$ queries, unbounded loops).
+   - **Implementation Hygiene & Scope**: Ensure minimal implementation with zero scope creep outside the streak.
 2. **Independent Review Delegation**: In environments supporting subagents (e.g., Google Antigravity), delegate this review step to an independent reviewer subagent to eliminate self-grading bias.
-3. If issues are found: address them in the RED/GREEN loop.
-4. If approved: mark `[x]` on the streak in the spec document and move to the next streak.
+3. **Feedback Loop**:
+   - If issues or smells are found: Issue `[CHANGES_REQUESTED]` with actionable feedback and route back to **Phase 3 (TDD Cycle)**.
+   - If approved: Issue `[APPROVED]`, mark `[x]` on the streak in the spec document, and move to the next streak.
