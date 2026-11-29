@@ -41,5 +41,6 @@ For each streak:
 ### Phase 4: Reviewer & Gatekeeper
 - Before concluding a streak:
   - Verify test coverage and assertion quality.
-  - Check for scope creep, accidental side effects, or tech debt.
+  - Check for scope creep, accidental side effects, or tech debt against `templates/REVIEW_CHECKLIST.md`.
+  - **Independent Review**: Delegate this review step to an independent reviewer subagent (via `invoke_subagent`) to eliminate self-grading bias whenever subagents are available.
   - Output a formal "Streak Review" with approval status or required adjustments.

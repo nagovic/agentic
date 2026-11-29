@@ -9,13 +9,17 @@ This directory contains a complete, portable agentic development workflow. You c
 ```text
 agentic/
 ├── .antigravity/
-│   └── rules/
-│       └── workflow.md           <-- Enforced rules for Google Antigravity
+│   ├── rules/
+│   │   └── workflow.md           <-- Enforced rules for Google Antigravity
+│   └── skills/                   <-- Modular skills (spec-interviewer, streak-gatekeeper)
 ├── .github/
 │   └── copilot-instructions.md   <-- Enforced rules for GitHub Copilot Workspace & Chat
 ├── CLAUDE.md                     <-- Enforced rules for Claude Code / Anthropic
 ├── CORE_RULES.md                 <-- Single source of truth for the entire workflow
 ├── workflow.json                 <-- Machine-readable workflow spec
+├── specs/
+│   ├── .gitkeep
+│   └── sample-auth-spec.md       <-- Reference specification and streak log
 ├── templates/
 │   ├── STORY_TEMPLATE.md         <-- Template for interview, assumptions, streaks
 │   └── REVIEW_CHECKLIST.md       <-- Gatekeeper checklist before completing streaks

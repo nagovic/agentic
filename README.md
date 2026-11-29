@@ -67,10 +67,11 @@ Whenever you interact with the agent, the flow runs as follows:
 
 ## Repository Files Overview
 
-- **`CORE_RULES.md`**: The central operational constitution for the agents.
+- **`CORE_RULES.md`**: The central operational constitution for the agents (4-Phase pipeline).
 - **`CLAUDE.md`**: Claude Code entry point.
 - **`.github/copilot-instructions.md`**: GitHub Copilot entry point.
-- **`.antigravity/rules/workflow.md`**: Antigravity entry point.
+- **`.antigravity/rules/workflow.md`**: Antigravity entry point rule.
+- **`.antigravity/skills/`**: Optional Antigravity skills (`spec-interviewer` and `streak-gatekeeper`).
 - **`templates/STORY_TEMPLATE.md`**: Format for storing specs, challenged assumptions, and streaks.
 - **`templates/REVIEW_CHECKLIST.md`**: Quality rubric for the gatekeeper before approving a streak.
-- **`specs/`**: Where your feature specifications and streak checklists live.
+- **`specs/`**: Where your feature specifications, streaks, and sample specs live.

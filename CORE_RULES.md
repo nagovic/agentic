@@ -4,32 +4,29 @@
 
 ---
 
-## The 5-Stage Agentic Operating Pipeline
+## The 4-Phase Agentic Operating Pipeline
 
-Whenever working on this project, the AI agent must strictly navigate through these sequential stages. **Never skip directly to code implementation.**
+Whenever working on this project, the AI agent must strictly navigate through these sequential phases. **Never skip directly to code implementation.**
 
 ```
 [Intent / Story] 
        │
        ▼
-1. /specify & /clarify ──► (Interview & Challenge Assumptions)
+Phase 1: Interview & Clarify ──► (Interview & Challenge Assumptions)
        │
        ▼
-2. /plan & /tasks      ──► (Decompose into Vertical Streaks in specs/)
+Phase 2: Streak Decomposition ─► (Decompose into Vertical Streaks in specs/)
        │
        ▼
-3. 🔴 RED              ──► (Write & verify failing executable test)
+Phase 3: Strict TDD Cycle    ──► 🔴 RED ──► 🟢 GREEN ──► 🔵 REFACTOR
        │
        ▼
-4. 🟢 GREEN            ──► (Minimal production code to pass test)
-       │
-       ▼
-5. 🔵 REFACTOR & REVIEW ──► (Clean code, pass tests, Gatekeeper sign-off)
+Phase 4: Reviewer Gatekeeper ──► (Pass tests, verify hygiene, Gatekeeper sign-off)
 ```
 
 ---
 
-## Stage 1: Intent & Interrogation (Interview Mode)
+## Phase 1: Intent & Interrogation (Interview Mode)
 When the user introduces a new idea, feature, or bug fix:
 1. **Trigger**: Do not write code or provide full solutions.
 2. **Action**: Act as an **Architect / Challenger**.
@@ -41,14 +38,14 @@ When the user introduces a new idea, feature, or bug fix:
 
 ---
 
-## Stage 2: Streak Slicing (Task Decomposition)
+## Phase 2: Streak Slicing (Task Decomposition)
 1. Deconstruct the specification into **Streaks** (small, vertical, end-to-end testable slices).
 2. **Rule**: Streaks are *vertical slices of behavior* (e.g. "Streak 1: Reject empty payload with 422 error"), NOT horizontal architectural layers (e.g. "Step 1: Write database schema").
 3. Record the streak list with checkboxes in the spec file under `specs/`.
 
 ---
 
-## Stage 3: The TDD Cycle (Strict Red-Green-Refactor)
+## Phase 3: The TDD Cycle (Strict Red-Green-Refactor)
 Execute one streak at a time:
 
 ### 🔴 RED
@@ -67,11 +64,12 @@ Execute one streak at a time:
 
 ---
 
-## Stage 4: Reviewer Gatekeeper Sign-Off
+## Phase 4: Reviewer Gatekeeper Sign-Off
 Before checking off a streak:
-1. Check the code against `templates/REVIEW_CHECKLIST.md`:
+1. **Gatekeeper Evaluation**: Check the code against `templates/REVIEW_CHECKLIST.md`:
    - Did the test truly verify the business logic?
    - Is there dead code or scope creep outside the current streak?
    - Are error cases properly handled?
-2. If issues are found: address them in the RED/GREEN loop.
-3. If approved: mark `[x]` on the streak in the spec document and move to the next streak.
+2. **Independent Review Delegation**: In environments supporting subagents (e.g., Google Antigravity), delegate this review step to an independent reviewer subagent to eliminate self-grading bias.
+3. If issues are found: address them in the RED/GREEN loop.
+4. If approved: mark `[x]` on the streak in the spec document and move to the next streak.
