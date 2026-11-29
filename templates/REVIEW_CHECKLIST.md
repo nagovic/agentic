@@ -26,6 +26,10 @@ Evaluate the streak against this checklist before marking it complete or merging
 - [ ] Do all existing tests in the suite continue to pass?
 - [ ] Are there any unaddressed TODOs or temporary bypasses?
 
+### 5. Trunk-Based Integration Readiness
+- [ ] Is this streak small, self-contained, and ready to merge into `main` without breaking existing workflows?
+- [ ] If exposing unfinished capabilities, is it safely hidden or gated behind a feature flag?
+
 ---
 
 **Gatekeeper Decision**:

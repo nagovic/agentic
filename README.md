@@ -2,7 +2,7 @@
 
 A pure-markdown, zero-dependency agentic workflow that you can drop into **any project** (new or existing) across any programming language. 
 
-It enforces **Specification-Driven Development (SDD)** combined with strict **TDD (Red-Green-Refactor)** and an **AI Interview / Challenger** mode.
+It enforces **Specification-Driven Development (SDD)** combined with **Dual TDD (Test-Driven Development & Trunk-Driven Development via short-lived branches)** and an **AI Interview / Challenger** mode.
 
 ---
 
