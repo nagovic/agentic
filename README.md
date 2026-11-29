@@ -2,7 +2,7 @@
 
 A pure-markdown, zero-dependency agentic workflow that you can drop into **any project** (new or existing) across any programming language. 
 
-It provides the structured discipline of GitHub Spec Kit (Specification-Driven Development) combined with strict **TDD (Red-Green-Refactor)** and an **AI Interview / Challenger** mode, without needing `uv`, Python, or any CLI tools.
+It enforces **Specification-Driven Development (SDD)** combined with strict **TDD (Red-Green-Refactor)** and an **AI Interview / Challenger** mode.
 
 ---
 
@@ -43,10 +43,11 @@ Whenever you interact with the agent, the flow runs as follows:
 2. Agent enters INTERVIEW MODE:
    - "How will sessions be stored (JWT vs Redis session)?"
    - "What is the token expiration and renewal policy?"
+   - "Are specific performance metrics required (e.g. hash computation latency, throughput)?" (Optional)
    - "What is explicitly out of scope (e.g., OAuth/SSO)?"
    │
    ▼
-3. Agent writes `specs/auth-spec.md` with acceptance criteria and vertical STREAKS:
+3. Agent writes `specs/auth-spec.md` with acceptance criteria, optional metrics, and vertical STREAKS:
    - [ ] Streak 1: Reject registration with invalid email format (400)
    - [ ] Streak 2: Hash password and store valid user
    - [ ] Streak 3: Login endpoint returning signed token
@@ -59,18 +60,20 @@ Whenever you interact with the agent, the flow runs as follows:
    │
    ▼
 5. REVIEWER GATE:
-   - Evaluates code against `templates/REVIEW_CHECKLIST.md`.
-   - Checks off the streak in `specs/auth-spec.md`.
+   - Evaluates code against `templates/REVIEW_CHECKLIST.md` (smells, metrics, regression).
+   - If changes requested: loops back to TDD cycle.
+   - If approved: checks off the streak in `specs/auth-spec.md`.
 ```
 
 ---
 
 ## Repository Files Overview
 
-- **`CORE_RULES.md`**: The central operational constitution for the agents.
+- **`CORE_RULES.md`**: The central operational constitution for the agents (4-Phase pipeline).
 - **`CLAUDE.md`**: Claude Code entry point.
 - **`.github/copilot-instructions.md`**: GitHub Copilot entry point.
-- **`.antigravity/rules/workflow.md`**: Antigravity entry point.
+- **`.antigravity/rules/workflow.md`**: Antigravity entry point rule.
+- **`.antigravity/skills/`**: Optional Antigravity skills (`spec-interviewer` and `streak-gatekeeper`).
 - **`templates/STORY_TEMPLATE.md`**: Format for storing specs, challenged assumptions, and streaks.
 - **`templates/REVIEW_CHECKLIST.md`**: Quality rubric for the gatekeeper before approving a streak.
-- **`specs/`**: Where your feature specifications and streak checklists live.
+- **`specs/`**: Where your feature specifications, streaks, and sample specs live.

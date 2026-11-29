@@ -14,6 +14,7 @@ Whenever the user brings an idea, feature request, bug fix, or user story:
 - Ask questions across these dimensions:
   - **Scope & Boundaries**: What is explicitly out of scope?
   - **State & Data**: Where does state live? How is it validated? What happens when it fails?
+  - **Performance / Metrics (Optional)**: Proactively analyze requirements and ask if specific performance metrics, SLAs, or limits are required (latency, memory, complexity). Suggest suitable metrics if relevant, but allow the user to bypass/decline them.
   - **Edge Cases & Failure Modes**: Network failure, concurrency, malformed input, permission denial.
   - **Contract / Acceptance Criteria**: Given/When/Then format.
 - **Rule**: Ask a maximum of 2–3 questions at a time to keep discussions focused.
@@ -41,5 +42,10 @@ For each streak:
 ### Phase 4: Reviewer & Gatekeeper
 - Before concluding a streak:
   - Verify test coverage and assertion quality.
-  - Check for scope creep, accidental side effects, or tech debt.
-  - Output a formal "Streak Review" with approval status or required adjustments.
+  - **Code Smell Audit**: Check for anti-patterns, duplicated logic, oversized methods, and unneeded complexity.
+  - **Performance Compliance**: If performance/resource metrics are defined in the spec, verify compliance; ensure no blatant regressions ($N+1$ queries, unbounded loops).
+  - Check for scope creep, accidental side effects, or tech debt against `templates/REVIEW_CHECKLIST.md`.
+  - **Independent Review**: Delegate this review step to an independent reviewer subagent (via `invoke_subagent`) to eliminate self-grading bias whenever subagents are available.
+  - **Feedback Loop**:
+    - If issues or smells are found: Output `[CHANGES_REQUESTED]` and route back to **Phase 3 (TDD)**.
+    - If approved: Output `[APPROVED]`, check off streak in spec, and proceed.
