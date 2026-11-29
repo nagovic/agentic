@@ -80,3 +80,20 @@ Before checking off a streak:
 3. **Feedback Loop**:
    - If issues or smells are found: Issue `[CHANGES_REQUESTED]` with actionable feedback and route back to **Phase 3 (TDD Cycle)**.
    - If approved: Issue `[APPROVED]`, mark `[x]` on the streak in the spec document, and move to the next streak.
+
+---
+
+## The "Other TDD": Trunk-Based Development & Short-Lived Branches
+
+Vertical streaks are intentionally thin and independently testable. Take full advantage of this by combining **Test-Driven Development** with **Trunk-Driven Development**:
+
+1. **Short-Lived Streak Branches**:
+   - Create a micro-branch per streak (or small cohesive batch of 1–2 streaks), e.g. `feat/streak-1-reject-invalid-email`.
+   - Never let feature branches diverge for days or accumulate multiple unmerged vertical slices.
+2. **Merge Quickly & Often**:
+   - As soon as a streak receives `[APPROVED]` sign-off in Phase 4, merge it back into `main` (or the trunk integration branch) immediately.
+   - Keep integration risk near zero and eliminate merge hell.
+3. **Continuous Working State**:
+   - Because each streak is green, refactored, and reviewed before merge, `main` remains in an always-deployable, always-green state.
+4. **Dark Launching & Feature Flags**:
+   - If a streak introduces partial backend capability that shouldn't be publicly visible yet, gate it with a feature flag or keep endpoints unrouted rather than delaying merge to `main`.

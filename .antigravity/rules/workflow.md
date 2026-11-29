@@ -49,3 +49,11 @@ For each streak:
   - **Feedback Loop**:
     - If issues or smells are found: Output `[CHANGES_REQUESTED]` and route back to **Phase 3 (TDD)**.
     - If approved: Output `[APPROVED]`, check off streak in spec, and proceed.
+
+---
+
+## Dual TDD: Test-Driven + Trunk-Driven Development (Short-Lived Branches)
+- Treat streaks as the unit of integration.
+- **Short-Lived Branches**: Create lightweight branch per streak (e.g. `streak/<id>-<name>`).
+- **Merge Often**: Once a streak is `[APPROVED]`, merge immediately into `main` (or PR directly) rather than accumulating large batches.
+- **Always Green Trunk**: Keep `main` continuously verified and deployable. Use feature flags if incomplete capabilities should not be exposed.
