@@ -1,4 +1,6 @@
-# Feature / Intent Template
+# Feature / Intent Working Spec (Initial Guess)
+
+> **Lifecycle:** This file is a temporary working guess. Revise remaining streaks after each merged slice. Once the final streak merges, **delete this file** (the tests are the living spec) and, if meaningful architectural trade-offs or non-obvious scope cuts were made, record the *why* in `decisions/YYYY-MM-DD-[topic].md` using `templates/DECISION_RECORD.md`.
 
 ## 1. Intent / User Story
 **As a** [role/user]  
@@ -21,16 +23,9 @@
 
 ---
 
-## 4. Streaks (Vertical Slices)
+## 4. Streaks (Revisable Vertical Map)
+> *Only the active streak is locked. Re-evaluate and revise remaining streaks after each merged slice.*
+
 - [ ] **Streak 1**: [Summary] -> *Test Target: [Test file/spec]*
 - [ ] **Streak 2**: [Summary] -> *Test Target: [Test file/spec]*
 - [ ] **Streak 3**: [Summary] -> *Test Target: [Test file/spec]*
-
----
-
-## 5. Streak Execution Log
-### Streak 1
-- **🔴 RED**: [Failing test command & expected failure]
-- **🟢 GREEN**: [Implementation summary & passing test result]
-- **🔵 REFACTOR**: [Refactoring notes & regression check]
-- **🛡️ REVIEW**: [Gatekeeper sign-off / feedback]

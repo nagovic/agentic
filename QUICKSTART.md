@@ -19,10 +19,13 @@ agentic/
 ├── workflow.json                 <-- Machine-readable workflow spec
 ├── specs/
 │   ├── .gitkeep
-│   └── sample-auth-spec.md       <-- Reference specification and streak log
+│   └── sample-auth-spec.md       <-- Reference active working spec (retired on completion)
+├── decisions/
+│   └── .gitkeep                  <-- Lasting Decision Records (ADRs) for meaningful trade-offs
 ├── templates/
-│   ├── STORY_TEMPLATE.md         <-- Template for interview, assumptions, streaks
-│   └── REVIEW_CHECKLIST.md       <-- Gatekeeper checklist before completing streaks
+│   ├── STORY_TEMPLATE.md         <-- Template for temporary working spec & revisable streaks
+│   ├── DECISION_RECORD.md        <-- Lightweight ADR template for lasting decisions
+│   └── REVIEW_CHECKLIST.md       <-- Gatekeeper checklist before squash-merging streaks
 └── README.md
 ```
 
@@ -42,20 +45,22 @@ Because this scaffold is intentionally stack-agnostic, tailor it to your reposit
 Whenever you start a non-trivial project, feature, or bug fix:
 - Simply tell your AI agent:
   > *"I want to build [XYZ]. Run the agentic workflow on this."*
-- The AI will immediately enter **Interrogation Mode** (challenging assumptions, probing edge cases, defining non-goals) instead of rushing into code.
+- The AI will immediately enter **Interrogation Mode** (Example Mapping, challenging assumptions, defining non-goals, or recommending a throwaway `spike/` branch if blocked by a technical unknown) and draft an initial working spec in `specs/`.
 
 > **Note on Trivial Changes:** This workflow intentionally has no "fast-track" bypass for typos, formatting tweaks, or one-line edits. Handle trivial edits manually in your editor—use the agent when the change warrants a spec, a failing test, and a review gate.
 
-### 2. Slicing into Streaks
-- Once requirements and acceptance criteria (Given/When/Then) are locked in, the AI decomposes the work into thin vertical **Streaks**.
+### 2. Slicing into a Revisable Streak Map
+- Once initial acceptance criteria (`Given / When / Then`) are aligned, the AI sketches a revisable map of thin vertical **Streaks**. Only the active streak is locked; remaining streaks are re-evaluated after each merge.
 
-### 3. The TDD Cycle for Each Streak
-- **RED**: The agent creates and runs a failing test first.
-- **GREEN**: The agent implements only the code needed to make that test pass.
-- **REFACTOR**: The agent refactors for clean architecture while keeping tests green.
+### 3. The TDD Cycle for Each Streak (Micro-Commits)
+On a short-lived streak branch:
+- **RED**: The agent writes a failing test, verifies it fails, and commits `test(red): ...`.
+- **GREEN**: The agent implements minimal code to pass the test and commits `feat(green): ...`.
+- **REFACTOR**: The agent cleans up while keeping tests green and commits `refactor: ...` (if needed).
 
-### 4. Reviewer Gatekeeper
-- The agent reviews the code against [REVIEW_CHECKLIST.md](./templates/REVIEW_CHECKLIST.md) before moving to the next streak.
+### 4. Reviewer Gatekeeper & Spec Graduation
+- The gatekeeper inspects `git log` / `test(red)` and evaluates [REVIEW_CHECKLIST.md](./templates/REVIEW_CHECKLIST.md) before squash-merging the streak into `main`.
+- When the final streak completes, delete the temporary working spec in `specs/` (the tests are now the living spec) and, if meaningful trade-offs or non-obvious scope cuts were made, record the *why* in `decisions/` using [DECISION_RECORD.md](./templates/DECISION_RECORD.md).
 
 ---
 
@@ -69,6 +74,7 @@ cp -r /path/to/agentic/CORE_RULES.md \
       /path/to/agentic/.github \
       /path/to/agentic/templates \
       /path/to/agentic/specs \
+      /path/to/agentic/decisions \
       /path/to/your-project/
 ```
 If copying into an existing project, merge `CLAUDE.md` and `.github/copilot-instructions.md` instead of overwriting them. Antigravity, Claude Code, and Copilot will automatically detect their respective configuration files in the root—then complete **Step 0 (Calibrate)** before starting your first feature.

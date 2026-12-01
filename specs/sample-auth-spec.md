@@ -1,4 +1,6 @@
-# Sample Spec: User Registration & Authentication
+# Sample Working Spec: User Registration & Authentication
+
+> **Lifecycle:** Example of an active working guess while streaks are in progress. Once Streak 3 is merged, this file is deleted and any lasting trade-offs (e.g., stateless JWT + httpOnly refresh cookies, excluding OAuth/MFA) are captured in `decisions/YYYY-MM-DD-auth-strategy.md`.
 
 ## 1. Intent / User Story
 **As a** registered customer  
@@ -18,27 +20,20 @@
 - **Out of Scope**:
   - OAuth / SSO (Google, GitHub)
   - Multi-factor authentication (MFA)
-  - Password recovery email flows (slated for Phase 2 spec)
+  - Password recovery email flows (slated for a future story)
 
 ---
 
 ## 3. Acceptance Criteria
-- [ ] **Scenario 1 (Validation Error)**: Given an invalid email format, When registering, Then return HTTP 400 Bad Request with an error description.
+- [x] **Scenario 1 (Validation Error)**: Given an invalid email format, When registering, Then return HTTP 400 Bad Request with an error description.
 - [ ] **Scenario 2 (Duplicate Email)**: Given an existing email, When registering with that email, Then return HTTP 409 Conflict without revealing password hash.
 - [ ] **Scenario 3 (Successful Login)**: Given valid credentials, When posting to `/api/auth/login`, Then return HTTP 200 with a valid JWT token.
 
 ---
 
-## 4. Streaks (Vertical Slices)
-- [ ] **Streak 1**: Reject registration requests with invalid email address format -> *Test Target: `tests/auth/test_registration.py::test_invalid_email_format`*
+## 4. Streaks (Revisable Vertical Map)
+> *Only the active streak is locked. Re-evaluate remaining streaks after each squash-merge to `main`.*
+
+- [x] **Streak 1**: Reject registration requests with invalid email address format -> *Test Target: `tests/auth/test_registration.py::test_invalid_email_format`*
 - [ ] **Streak 2**: Reject registration for duplicate existing user emails -> *Test Target: `tests/auth/test_registration.py::test_duplicate_email`*
 - [ ] **Streak 3**: Authenticate valid user and issue signed JWT -> *Test Target: `tests/auth/test_login.py::test_successful_login`*
-
----
-
-## 5. Streak Execution Log
-### Streak 1
-- **🔴 RED**: `pytest tests/auth/test_registration.py` fails with `404 Not Found` (endpoint not implemented).
-- **🟢 GREEN**: Implemented route validation for email regex; returned `400 Bad Request`. Test passes.
-- **🔵 REFACTOR**: Extracted email validation logic into a shared validator utility; test suite rerun with 100% green.
-- **🛡️ REVIEW**: Reviewer subagent verified minimal implementation, clear error message, and zero scope creep. Approved.
