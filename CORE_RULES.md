@@ -1,6 +1,17 @@
 # PROJECT CONSTITUTION & AGENT DIRECTIVES
 
-> **Zero Dependencies**: This repository contains pure markdown instructions and file conventions. It works out of the box with **Antigravity**, **Claude Code**, and **GitHub Copilot**.
+> **Zero Dependencies, Calibrated to Your Stack**: This repository contains pure markdown instructions and file conventions for **Antigravity**, **Claude Code**, and **GitHub Copilot**. Fill in the **Project Toolchain & Calibration** section below before running your first feature.
+
+---
+
+## Project Toolchain & Calibration
+
+> **Calibrate before first use:** Replace the placeholders below with your project's actual commands. All agent entry points (`CLAUDE.md`, `.github/copilot-instructions.md`, `.antigravity/rules/workflow.md`) treat this file as the single source of truth.
+
+- **Test Command (RED / GREEN / REFACTOR)**: `[e.g., pytest, cargo test, pnpm test, go test ./...]`
+- **Lint / Format / Type-Check Command (REFACTOR / REVIEW)**: `[e.g., ruff check ., pnpm lint && pnpm typecheck, cargo clippy]`
+- **Build / Verify Command (Optional)**: `[e.g., pnpm build, cargo build, or N/A]`
+- **Project Invariants & Architecture Notes (Optional)**: `[e.g., module boundaries, naming rules, forbidden patterns]`
 
 ---
 

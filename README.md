@@ -1,6 +1,6 @@
 # Agentic Zero-Dependency Setup
 
-A pure-markdown, zero-dependency agentic workflow that you can drop into **any project** (new or existing) across any programming language. 
+A pure-markdown, zero-dependency, **stack-agnostic agentic workflow scaffold** that you can drop into **any project** (new or existing) and calibrate to your toolchain. 
 
 It enforces **Specification-Driven Development (SDD)** combined with **Dual TDD (Test-Driven Development & Trunk-Driven Development via short-lived branches)** and an **AI Interview / Challenger** mode.
 
@@ -8,15 +8,33 @@ It enforces **Specification-Driven Development (SDD)** combined with **Dual TDD 
 
 ## Drop-in Installation
 
-To add this workflow to any project, simply copy this folder's contents into the root of your project:
+Copy the workflow files into the root of your project (excluding `.git` and this repository's `README.md`):
 
 ```bash
-# Example: Copying into your new or existing project
-cp -r /path/to/agentic/* /path/to/your-project/
-cp -r /path/to/agentic/.* /path/to/your-project/ 2>/dev/null || true
+# Example: Copying workflow files into a new or existing project
+cp -r /path/to/agentic/CORE_RULES.md \
+      /path/to/agentic/CLAUDE.md \
+      /path/to/agentic/workflow.json \
+      /path/to/agentic/.antigravity \
+      /path/to/agentic/.github \
+      /path/to/agentic/templates \
+      /path/to/agentic/specs \
+      /path/to/your-project/
 ```
 
-That's it. No package managers, no global CLI tools, no build steps.
+No package managers, no global CLI tools, and no build steps—just calibrate the scaffold to your project below.
+
+---
+
+## Project Calibration (Required After Copy)
+
+This repository is an **intentionally agnostic workflow skeleton**. While it requires zero dependencies to install, you must tailor it to fit your specific stack before running your first feature:
+
+1. **Define Your Toolchain (`CORE_RULES.md`):** Fill in the **Project Toolchain & Calibration** section in `CORE_RULES.md` (the single source of truth for all agents) with your exact test runner, linter/formatter, type-checker, and build commands so the agent knows how to verify the 🔴 **RED**, 🟢 **GREEN**, 🔵 **REFACTOR**, and **Reviewer Gate** phases.
+2. **Customize the Rubric (`templates/REVIEW_CHECKLIST.md`):** Add your project's architectural boundaries, naming conventions, and stack-specific anti-patterns to Section 6 of the Reviewer Gate.
+3. **Protect Existing Configs:** If copying into an existing project, merge (don't overwrite) your existing `.gitignore`, `CLAUDE.md`, or `.github/copilot-instructions.md`.
+
+> **Note on Trivial Changes:** This workflow is purposefully heavy and does not include a "fast-track" bypass for typos, formatting tweaks, or one-line edits. If a change is too small to warrant a spec and a failing test, **do it manually in your editor**—reserve the agent for real engineering work.
 
 ---
 

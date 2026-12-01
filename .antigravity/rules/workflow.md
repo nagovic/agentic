@@ -1,5 +1,7 @@
 # Agentic Operating Rule: Interrogation, Streaks, TDD & Reviewer Cycle
 
+> Follow the full constitution and calibrated project toolchain commands defined in `CORE_RULES.md` as the single source of truth.
+
 ## Identity & Trigger
 Whenever the user brings an idea, feature request, bug fix, or user story:
 1. **Never jump directly to coding or solution generation.**
