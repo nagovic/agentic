@@ -35,62 +35,71 @@ Phase 3: Strict TDD Cycle    ──► 🔴 RED ──► 🟢 GREEN ──► �
 Phase 4: Reviewer Gatekeeper ──► [CHANGES_REQUESTED] ─────────┘
        │
        ▼ [APPROVED]
-[Next Streak or Done]
+[Squash-Merge ─► Next Streak or Graduate Spec]
 ```
 
 ---
 
 ## Phase 1: Intent & Interrogation (Interview Mode)
 When the user introduces a new idea, feature, or bug fix:
-1. **Trigger**: Do not write code or provide full solutions.
-2. **Action**: Act as an **Architect / Challenger**.
+1. **Trigger**: Do not write production code or provide full solutions.
+2. **Action**: Act as an **Architect / Challenger** (see `.antigravity/skills/spec-interviewer/SKILL.md` for Example Mapping, trade-off questioning, and slicing craft).
 3. **Questioning Rules**:
    - Limit questions to **2–3 concise, high-impact questions per turn**.
-   - Probe: scope boundaries, failure modes, data contracts, and non-goals.
+   - Probe: scope boundaries, failure modes, data contracts, and explicit non-goals.
    - **Performance Metrics Discovery**: Ask if specific performance metrics, SLAs, or resource limits are required (e.g. latency $\le 50\text{ms}$, memory budget, $O(n)$ complexity). Analyze the context and proactively suggest 1–2 suitable metrics if relevant, but treat them as **optional** (the user can explicitly decline or bypass them).
    - Clarify edge cases and establish concrete acceptance criteria (Given / When / Then).
-4. **Artifact**: Create or update `specs/[feature-name]-spec.md` using `templates/STORY_TEMPLATE.md`.
+   - **Technical Unknowns (Throwaway Spikes)**: If a critical unknown cannot be answered through conversation alone, recommend a **human-approved, time-boxed Spike** on a `spike/<topic>` branch. Spike code must always be **discarded (never merged into `main`)**—only the learned facts feed back into the working spec.
+4. **Artifact (Initial Guess)**: Create or update `specs/[feature-name]-spec.md` using `templates/STORY_TEMPLATE.md`. Treat this file as an **ephemeral initial guess**—not permanent documentation.
 
 ---
 
-## Phase 2: Streak Slicing (Task Decomposition)
-1. Deconstruct the specification into **Streaks** (small, vertical, end-to-end testable slices).
+## Phase 2: Streak Slicing (Revisable Vertical Map)
+1. Deconstruct the working spec into **Streaks** (small, vertical, end-to-end testable slices).
 2. **Rule**: Streaks are *vertical slices of behavior* (e.g. "Streak 1: Reject empty payload with 422 error"), NOT horizontal architectural layers (e.g. "Step 1: Write database schema").
-3. Record the streak list with checkboxes in the spec file under `specs/`.
+3. **Revisable Map**: Sketch Streaks `1..N` upfront at low resolution so early slices avoid architectural myopia, but **lock only the active streak**. After each streak merges, re-evaluate and revise remaining streaks based on what real implementation revealed.
+4. Record the streak list with checkboxes in the working spec under `specs/`.
 
 ---
 
-## Phase 3: The TDD Cycle (Strict Red-Green-Refactor)
-Execute one streak at a time:
+## Phase 3: The TDD Cycle (Strict Red-Green-Refactor with Micro-Commits)
+Execute one streak at a time on a short-lived streak branch, committing each TDD phase so the Reviewer Gatekeeper can independently verify the discipline via git history:
 
 ### 🔴 RED
 - Write an automated test covering the streak's acceptance criteria.
 - Run the test suite and confirm it **fails for the expected reason**.
 - *Do not write application code yet.*
+- Commit the failing test: `test(red): <concise streak summary>`.
 
 ### 🟢 GREEN
 - Write the *minimal* production code needed to make the test pass.
 - Run the test suite and verify everything passes.
 - *No speculative coding, gold-plating, or premature optimization.*
+- Commit the passing implementation: `feat(green): <concise streak summary>` (or `fix(green): ...`).
 
 ### 🔵 REFACTOR
 - Improve naming, modularity, and structure.
 - Eliminate emerging code smells.
 - Re-run all tests to guarantee zero regressions.
+- If changes were made, commit them: `refactor: <concise summary>` (skip if already minimal and clean).
 
 ---
 
-## Phase 4: Reviewer Gatekeeper Sign-Off
-Before checking off a streak:
-1. **Gatekeeper Evaluation**: Check the code against `templates/REVIEW_CHECKLIST.md`:
+## Phase 4: Reviewer Gatekeeper Sign-Off & Spec Graduation
+Before merging a streak:
+1. **Gatekeeper Evaluation**: Check the branch against `templates/REVIEW_CHECKLIST.md`:
+   - **Verifiable RED Proof**: Inspect `git log` / `git show` on the `test(red)` commit to confirm the test was committed and verified failing *before* production code was added.
    - **Test Rigor**: Did the test truly verify the business logic?
    - **Code Smell Investigation**: Check for anti-patterns and smells (e.g., duplicated logic, long methods, bloated parameter lists, tight coupling, inappropriate intimacy, hidden side effects).
    - **Performance & Metrics**: If performance metrics or benchmarks are defined in the spec, verify compliance (or benchmark assertions); ensure no obvious performance regressions (e.g., $N+1$ queries, unbounded loops).
    - **Implementation Hygiene & Scope**: Ensure minimal implementation with zero scope creep outside the streak.
 2. **Independent Review Delegation**: In environments supporting subagents (e.g., Google Antigravity), delegate this review step to an independent reviewer subagent to eliminate self-grading bias.
-3. **Feedback Loop**:
+3. **Feedback Loop & Integration**:
    - If issues or smells are found: Issue `[CHANGES_REQUESTED]` with actionable feedback and route back to **Phase 3 (TDD Cycle)**.
-   - If approved: Issue `[APPROVED]`, mark `[x]` on the streak in the spec document, and move to the next streak.
+   - If approved: Issue `[APPROVED]`. On the streak branch before merging, check off `[x]` on the completed streak in the working spec (or, on the final streak, graduate the spec per Step 4 below), then **squash-merge** the streak branch into `main` so trunk stays clean with zero stray edits. Re-evaluate the remaining streak map before opening the next streak branch.
+4. **Spec Graduation (On the Final Streak Branch, Before Squash-Merge)**:
+   - **Retire the Working Spec**: Delete `specs/[feature-name]-spec.md` on the final streak branch so stale working specs never rot in the repository—the automated tests are now the living specification.
+   - **Decision Record (When Warranted)**: If meaningful architectural trade-offs or non-obvious scope cuts were made, distill the *why* and explicit non-goals into `decisions/YYYY-MM-DD-[topic].md` using `templates/DECISION_RECORD.md` in the same final streak branch.
 
 ---
 
@@ -100,9 +109,10 @@ Vertical streaks are intentionally thin and independently testable. Take full ad
 
 1. **Short-Lived Streak Branches**:
    - Create a micro-branch per streak (or small cohesive batch of 1–2 streaks), e.g. `feat/streak-1-reject-invalid-email`.
+   - Use phase micro-commits (`test(red)` → `feat(green)` → optional `refactor`) on the branch to give the Reviewer verifiable TDD proof.
    - Never let feature branches diverge for days or accumulate multiple unmerged vertical slices.
-2. **Merge Quickly & Often**:
-   - As soon as a streak receives `[APPROVED]` sign-off in Phase 4, merge it back into `main` (or the trunk integration branch) immediately.
+2. **Squash-Merge Quickly & Often**:
+   - As soon as a streak receives `[APPROVED]` sign-off in Phase 4, **squash-merge** it back into `main` (or the trunk integration branch) immediately so `main` stays clean with one atomic, green commit per vertical streak.
    - Keep integration risk near zero and eliminate merge hell.
 3. **Continuous Working State**:
    - Because each streak is green, refactored, and reviewed before merge, `main` remains in an always-deployable, always-green state.

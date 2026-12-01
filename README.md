@@ -19,6 +19,7 @@ cp -r /path/to/agentic/CORE_RULES.md \
       /path/to/agentic/.github \
       /path/to/agentic/templates \
       /path/to/agentic/specs \
+      /path/to/agentic/decisions \
       /path/to/your-project/
 ```
 
@@ -65,22 +66,23 @@ Whenever you interact with the agent, the flow runs as follows:
    - "What is explicitly out of scope (e.g., OAuth/SSO)?"
    │
    ▼
-3. Agent writes `specs/auth-spec.md` with acceptance criteria, optional metrics, and vertical STREAKS:
+3. Agent writes a temporary working spec `specs/auth-spec.md` (initial guess + revisable vertical STREAKS):
    - [ ] Streak 1: Reject registration with invalid email format (400)
    - [ ] Streak 2: Hash password and store valid user
    - [ ] Streak 3: Login endpoint returning signed token
    │
    ▼
-4. For EACH Streak, the agent runs TDD:
-   - 🔴 RED: Writes automated test and verifies it fails.
-   - 🟢 GREEN: Writes minimal code to pass the test.
-   - 🔵 REFACTOR: Cleans up code while keeping tests green.
+4. For EACH Streak (on a short-lived branch), the agent runs TDD with verifiable micro-commits:
+   - 🔴 RED: Writes automated test, verifies it fails, commits `test(red): ...`.
+   - 🟢 GREEN: Writes minimal code to pass the test, commits `feat(green): ...`.
+   - 🔵 REFACTOR: Cleans up code while keeping tests green, commits `refactor: ...` (if needed).
    │
    ▼
-5. REVIEWER GATE:
-   - Evaluates code against `templates/REVIEW_CHECKLIST.md` (smells, metrics, regression).
+5. REVIEWER GATE & GRADUATION:
+   - Audits `git log` / `test(red)` commit and evaluates against `templates/REVIEW_CHECKLIST.md`.
    - If changes requested: loops back to TDD cycle.
-   - If approved: checks off the streak in `specs/auth-spec.md`.
+   - If approved: squash-merges streak into `main` and re-evaluates remaining streaks.
+   - On final streak: deletes the working spec (tests are the living spec) and, if real trade-offs occurred, records the *why* in `decisions/`.
 ```
 
 ---
@@ -91,7 +93,9 @@ Whenever you interact with the agent, the flow runs as follows:
 - **`CLAUDE.md`**: Claude Code entry point.
 - **`.github/copilot-instructions.md`**: GitHub Copilot entry point.
 - **`.antigravity/rules/workflow.md`**: Antigravity entry point rule.
-- **`.antigravity/skills/`**: Optional Antigravity skills (`spec-interviewer` and `streak-gatekeeper`).
-- **`templates/STORY_TEMPLATE.md`**: Format for storing specs, challenged assumptions, and streaks.
+- **`.antigravity/skills/`**: Modular Antigravity skills (`spec-interviewer` craft playbook and `streak-gatekeeper`).
+- **`templates/STORY_TEMPLATE.md`**: Format for temporary working specs, challenged assumptions, and revisable streaks.
+- **`templates/DECISION_RECORD.md`**: Lightweight ADR template for capturing lasting architectural trade-offs and non-goals.
 - **`templates/REVIEW_CHECKLIST.md`**: Quality rubric for the gatekeeper before approving a streak.
-- **`specs/`**: Where your feature specifications, streaks, and sample specs live.
+- **`specs/`**: Temporary working specs (initial guesses) retired once graduated into tests, code, and decision records.
+- **`decisions/`**: Lasting Decision Records (`YYYY-MM-DD-<topic>.md`) written when meaningful trade-offs or non-obvious scope cuts were made.

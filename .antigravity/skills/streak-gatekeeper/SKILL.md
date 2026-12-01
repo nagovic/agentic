@@ -8,7 +8,7 @@ description: Evaluates code against REVIEW_CHECKLIST.md to ensure TDD integrity,
 Use this skill to perform an independent, objective review of a completed streak before checking it off.
 
 ## Verification Protocol
-1. **Test Verification**: Verify that the automated test was verified failing in the RED phase before implementation code was added.
+1. **Verifiable RED Proof (via Git History)**: Inspect `git log` and the `test(red)` commit diff (`git show`) on the streak branch to verify the automated test was committed and confirmed failing *before* production code was added.
 2. **Implementation Hygiene & Code Smells**:
    - Ensure the implementation is minimal to pass the test without premature optimization or speculative abstractions.
    - Audit for code smells: duplicated code (DRY), long methods, bloated parameters, tight coupling, and hidden side effects.
@@ -18,4 +18,4 @@ Use this skill to perform an independent, objective review of a completed streak
 4. **Checklist Review**: Evaluate the changes against `templates/REVIEW_CHECKLIST.md`.
 5. **Decision & Loop**:
    - If issues or smells are found: Provide `[CHANGES_REQUESTED]` with actionable points and loop back to Phase 3 (TDD).
-   - If clean: Provide `[APPROVED]` so the streak can be closed.
+   - If clean: Provide `[APPROVED]` so the streak branch can be squash-merged into `main` (and if it is the final streak, the working spec retired into tests + optional Decision Record in `decisions/`).

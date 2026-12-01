@@ -3,7 +3,7 @@
 Evaluate the streak against this checklist before marking it complete or merging:
 
 ### 1. Verification & Test Rigor
-- [ ] Was the test executed and verified failing in RED phase before implementation?
+- [ ] Does branch git history (`git log` / `test(red)` commit) verify the test was committed and confirmed failing in RED before production code was added?
 - [ ] Does the test assert specific behavior and error conditions, not just truthy/falsy values?
 - [ ] Does the test mock boundary services appropriately without mocking the logic under test?
 
@@ -26,9 +26,10 @@ Evaluate the streak against this checklist before marking it complete or merging
 - [ ] Do all existing tests in the suite continue to pass?
 - [ ] Are there any unaddressed TODOs or temporary bypasses?
 
-### 5. Trunk-Based Integration Readiness
-- [ ] Is this streak small, self-contained, and ready to merge into `main` without breaking existing workflows?
+### 5. Trunk-Based Integration & Spec Graduation
+- [ ] Is this streak small, self-contained, and ready to squash-merge into `main` without breaking existing workflows?
 - [ ] If exposing unfinished capabilities, is it safely hidden or gated behind a feature flag?
+- [ ] *(Final streak only)* Is the temporary working spec in `specs/` deleted, and—if meaningful trade-offs or non-obvious scope cuts were made—has a Decision Record been added under `decisions/`?
 
 ### 6. Project-Specific Rules & Tooling (Calibrate for Your Stack)
 - [ ] Do the project's configured linter, formatter, and type-checker pass cleanly? *(See `CORE_RULES.md`)*
