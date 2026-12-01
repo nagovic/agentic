@@ -30,6 +30,10 @@ Evaluate the streak against this checklist before marking it complete or merging
 - [ ] Is this streak small, self-contained, and ready to merge into `main` without breaking existing workflows?
 - [ ] If exposing unfinished capabilities, is it safely hidden or gated behind a feature flag?
 
+### 6. Project-Specific Rules & Tooling (Calibrate for Your Stack)
+- [ ] Do the project's configured linter, formatter, and type-checker pass cleanly? *(See `CORE_RULES.md`)*
+- [ ] `[Add project-specific architectural boundaries, naming conventions, or stack anti-patterns here]`
+
 ---
 
 **Gatekeeper Decision**:
