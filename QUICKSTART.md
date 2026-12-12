@@ -16,6 +16,7 @@ agentic/
 │   └── copilot-instructions.md   <-- Enforced rules for GitHub Copilot Workspace & Chat
 ├── CLAUDE.md                     <-- Enforced rules for Claude Code / Anthropic
 ├── CORE_RULES.md                 <-- Single source of truth for the entire workflow
+├── LEARNINGS.md                  <-- Curated agent memory for tactical gotchas & spike findings
 ├── workflow.json                 <-- Machine-readable workflow spec
 ├── specs/
 │   ├── .gitkeep
@@ -58,8 +59,9 @@ On a short-lived streak branch:
 - **GREEN**: The agent implements minimal code to pass the test and commits `feat(green): ...`.
 - **REFACTOR**: The agent cleans up while keeping tests green and commits `refactor: ...` (if needed).
 
-### 4. Reviewer Gatekeeper & Spec Graduation
+### 4. Reviewer Gatekeeper, Continuous Learning & Spec Graduation
 - The gatekeeper inspects `git log` / `test(red)` and evaluates [REVIEW_CHECKLIST.md](./templates/REVIEW_CHECKLIST.md) before squash-merging the streak into `main`.
+- If a streak hit friction (a `[CHANGES_REQUESTED]` loop, a throwaway `spike/`, or a non-obvious trap), distill reusable lessons on the streak branch before squashing into the strongest sink (test/lint rule, Section 6 of [REVIEW_CHECKLIST.md](./templates/REVIEW_CHECKLIST.md), [CORE_RULES.md](./CORE_RULES.md), [LEARNINGS.md](./LEARNINGS.md), or `decisions/`).
 - When the final streak completes, delete the temporary working spec in `specs/` (the tests are now the living spec) and, if meaningful trade-offs or non-obvious scope cuts were made, record the *why* in `decisions/` using [DECISION_RECORD.md](./templates/DECISION_RECORD.md).
 
 ---
@@ -68,6 +70,7 @@ On a short-lived streak branch:
 To add this scaffold to a project anywhere on your system (without copying `.git` or overwriting your project's `README.md`):
 ```bash
 cp -r /path/to/agentic/CORE_RULES.md \
+      /path/to/agentic/LEARNINGS.md \
       /path/to/agentic/CLAUDE.md \
       /path/to/agentic/workflow.json \
       /path/to/agentic/.antigravity \

@@ -13,6 +13,7 @@ Copy the workflow files into the root of your project (excluding `.git` and this
 ```bash
 # Example: Copying workflow files into a new or existing project
 cp -r /path/to/agentic/CORE_RULES.md \
+      /path/to/agentic/LEARNINGS.md \
       /path/to/agentic/CLAUDE.md \
       /path/to/agentic/workflow.json \
       /path/to/agentic/.antigravity \
@@ -78,10 +79,10 @@ Whenever you interact with the agent, the flow runs as follows:
    - 🔵 REFACTOR: Cleans up code while keeping tests green, commits `refactor: ...` (if needed).
    │
    ▼
-5. REVIEWER GATE & GRADUATION:
+5. REVIEWER GATE, LEARNING & GRADUATION:
    - Audits `git log` / `test(red)` commit and evaluates against `templates/REVIEW_CHECKLIST.md`.
    - If changes requested: loops back to TDD cycle.
-   - If approved: squash-merges streak into `main` and re-evaluates remaining streaks.
+   - If approved: if friction occurred (`[CHANGES_REQUESTED]`, spike, or trap), distills reusable lessons into the strongest sink (test/lint → checklist → `CORE_RULES.md` → `LEARNINGS.md` → `decisions/`), then squash-merges streak into `main` and re-evaluates remaining streaks.
    - On final streak: deletes the working spec (tests are the living spec) and, if real trade-offs occurred, records the *why* in `decisions/`.
 ```
 
@@ -90,6 +91,7 @@ Whenever you interact with the agent, the flow runs as follows:
 ## Repository Files Overview
 
 - **`CORE_RULES.md`**: The central operational constitution for the agents (4-Phase pipeline).
+- **`LEARNINGS.md`**: Curated, anti-rot repository memory for tactical gotchas, spike findings, and traps avoided across squash-merged streaks.
 - **`CLAUDE.md`**: Claude Code entry point.
 - **`.github/copilot-instructions.md`**: GitHub Copilot entry point.
 - **`.antigravity/rules/workflow.md`**: Antigravity entry point rule.

@@ -5,7 +5,7 @@ description: Conducts architect-level requirement interrogation using Example Ma
 
 # Spec Interviewer Skill
 
-Use this skill when the user introduces a new idea, feature, or bug fix—before writing production code.
+Use this skill when the user introduces a new idea, feature, or bug fix—before writing production code. First scan `LEARNINGS.md` and relevant `decisions/` records so prior architectural decisions and known codebase traps inform your questions.
 
 > **Core Philosophy — Specs Are an Initial Guess:** A spec is a lightweight, disposable alignment artifact, not a Waterfall contract. Its job is to eliminate silent LLM assumptions *before* coding, then graduate into **executable tests**, **production code**, and (when meaningful trade-offs occurred) a **Decision Record** in `decisions/`.
 
@@ -35,7 +35,7 @@ Sometimes conversation cannot answer a critical question (e.g., *"Does this thir
   1. Requires explicit user approval before writing any exploratory code.
   2. Must run on a dedicated `spike/<topic>` branch.
   3. **Spike code is always discarded—never merged into `main`.**
-  4. Capture only the discovered facts/constraints, delete or abandon the spike branch, and return to the working spec + strict TDD.
+  4. Capture only the discovered facts/constraints, delete or abandon the spike branch, and return to the working spec + strict TDD. If a discovered constraint has lasting value beyond this feature, distill it into `LEARNINGS.md` (or `decisions/` for macro trade-offs).
 
 ## 4. Vertical vs. Horizontal Slicing (Revisable Streak Map)
 Decompose the story into a **revisable map of thin vertical Streaks**.

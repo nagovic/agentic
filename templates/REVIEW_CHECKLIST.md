@@ -26,9 +26,10 @@ Evaluate the streak against this checklist before marking it complete or merging
 - [ ] Do all existing tests in the suite continue to pass?
 - [ ] Are there any unaddressed TODOs or temporary bypasses?
 
-### 5. Trunk-Based Integration & Spec Graduation
+### 5. Trunk-Based Integration, Continuous Learning & Spec Graduation
 - [ ] Is this streak small, self-contained, and ready to squash-merge into `main` without breaking existing workflows?
 - [ ] If exposing unfinished capabilities, is it safely hidden or gated behind a feature flag?
+- [ ] *(If friction occurred: `[CHANGES_REQUESTED]`, throwaway spike, or unexpected trap)* Were non-obvious lessons distilled into the strongest sink (test/lint rule, Section 6 below, `CORE_RULES.md`, `LEARNINGS.md`, or `decisions/`) before squash-merging, and were obsolete `LEARNINGS.md` entries pruned? *(Otherwise mark N/A)*
 - [ ] *(Final streak only)* Is the temporary working spec in `specs/` deleted, and—if meaningful trade-offs or non-obvious scope cuts were made—has a Decision Record been added under `decisions/`?
 
 ### 6. Project-Specific Rules & Tooling (Calibrate for Your Stack)

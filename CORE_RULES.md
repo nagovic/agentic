@@ -35,7 +35,7 @@ Phase 3: Strict TDD Cycle    ──► 🔴 RED ──► 🟢 GREEN ──► �
 Phase 4: Reviewer Gatekeeper ──► [CHANGES_REQUESTED] ─────────┘
        │
        ▼ [APPROVED]
-[Squash-Merge ─► Next Streak or Graduate Spec]
+[Distill Learnings (if friction) ─► Squash-Merge ─► Next Streak or Graduate Spec]
 ```
 
 ---
@@ -43,13 +43,13 @@ Phase 4: Reviewer Gatekeeper ──► [CHANGES_REQUESTED] ───────
 ## Phase 1: Intent & Interrogation (Interview Mode)
 When the user introduces a new idea, feature, or bug fix:
 1. **Trigger**: Do not write production code or provide full solutions.
-2. **Action**: Act as an **Architect / Challenger** (see `.antigravity/skills/spec-interviewer/SKILL.md` for Example Mapping, trade-off questioning, and slicing craft).
+2. **Action**: Act as an **Architect / Challenger** (see `.antigravity/skills/spec-interviewer/SKILL.md` for Example Mapping, trade-off questioning, and slicing craft). Scan `LEARNINGS.md` and relevant `decisions/` records first so settled trade-offs and known codebase traps inform your questions.
 3. **Questioning Rules**:
    - Limit questions to **2–3 concise, high-impact questions per turn**.
    - Probe: scope boundaries, failure modes, data contracts, and explicit non-goals.
    - **Performance Metrics Discovery**: Ask if specific performance metrics, SLAs, or resource limits are required (e.g. latency $\le 50\text{ms}$, memory budget, $O(n)$ complexity). Analyze the context and proactively suggest 1–2 suitable metrics if relevant, but treat them as **optional** (the user can explicitly decline or bypass them).
    - Clarify edge cases and establish concrete acceptance criteria (Given / When / Then).
-   - **Technical Unknowns (Throwaway Spikes)**: If a critical unknown cannot be answered through conversation alone, recommend a **human-approved, time-boxed Spike** on a `spike/<topic>` branch. Spike code must always be **discarded (never merged into `main`)**—only the learned facts feed back into the working spec.
+   - **Technical Unknowns (Throwaway Spikes)**: If a critical unknown cannot be answered through conversation alone, recommend a **human-approved, time-boxed Spike** on a `spike/<topic>` branch. Spike code must always be **discarded (never merged into `main`)**—only the learned facts feed back into the working spec (and into `LEARNINGS.md` or `decisions/` if they have lasting value beyond the feature).
 4. **Artifact (Initial Guess)**: Create or update `specs/[feature-name]-spec.md` using `templates/STORY_TEMPLATE.md`. Treat this file as an **ephemeral initial guess**—not permanent documentation.
 
 ---
@@ -63,7 +63,7 @@ When the user introduces a new idea, feature, or bug fix:
 ---
 
 ## Phase 3: The TDD Cycle (Strict Red-Green-Refactor with Micro-Commits)
-Execute one streak at a time on a short-lived streak branch, committing each TDD phase so the Reviewer Gatekeeper can independently verify the discipline via git history:
+Execute one streak at a time on a short-lived streak branch, committing each TDD phase so the Reviewer Gatekeeper can independently verify the discipline via git history. Before writing tests or code, scan any domain-relevant entries in `LEARNINGS.md` to avoid known traps:
 
 ### 🔴 RED
 - Write an automated test covering the streak's acceptance criteria.
@@ -85,7 +85,7 @@ Execute one streak at a time on a short-lived streak branch, committing each TDD
 
 ---
 
-## Phase 4: Reviewer Gatekeeper Sign-Off & Spec Graduation
+## Phase 4: Reviewer Gatekeeper Sign-Off, Learning & Spec Graduation
 Before merging a streak:
 1. **Gatekeeper Evaluation**: Check the branch against `templates/REVIEW_CHECKLIST.md`:
    - **Verifiable RED Proof**: Inspect `git log` / `git show` on the `test(red)` commit to confirm the test was committed and verified failing *before* production code was added.
@@ -96,8 +96,19 @@ Before merging a streak:
 2. **Independent Review Delegation**: In environments supporting subagents (e.g., Google Antigravity), delegate this review step to an independent reviewer subagent to eliminate self-grading bias.
 3. **Feedback Loop & Integration**:
    - If issues or smells are found: Issue `[CHANGES_REQUESTED]` with actionable feedback and route back to **Phase 3 (TDD Cycle)**.
-   - If approved: Issue `[APPROVED]`. On the streak branch before merging, check off `[x]` on the completed streak in the working spec (or, on the final streak, graduate the spec per Step 4 below), then **squash-merge** the streak branch into `main` so trunk stays clean with zero stray edits. Re-evaluate the remaining streak map before opening the next streak branch.
-4. **Spec Graduation (On the Final Streak Branch, Before Squash-Merge)**:
+   - If approved: Issue `[APPROVED]`. On the streak branch before merging, perform Step 4 (Continuous Learning Distillation, if triggered), check off `[x]` on the completed streak in the working spec (or, on the final streak, graduate the spec per Step 5 below), then **squash-merge** the streak branch into `main` so trunk stays clean with zero stray edits. Re-evaluate the remaining streak map before opening the next streak branch.
+4. **Continuous Learning Distillation (Friction-Triggered, Before Squash-Merge)**:
+   - Because squash-merging discards intermediate commits (and `specs/` / `spike/` branches are retired), retain operational lessons *only when friction occurred*—specifically after a `[CHANGES_REQUESTED]` loop, a throwaway `spike/<topic>`, or a non-obvious trap/mid-feature pivot.
+   - Ask one question: *"Did we hit a non-obvious trap, recurring review mistake, or codebase constraint that a future agent would stumble on again?"*
+     - **No** → Zero overhead; proceed straight to squash-merge.
+     - **Yes** → Distill the lesson *on the streak branch before squashing*, routing it to the strongest sink:
+       1. **Automated test, type, or linter rule** (prefer deterministic enforcement over prose).
+       2. **`templates/REVIEW_CHECKLIST.md` (Section 6)** for recurring review failures caught by the Gatekeeper.
+       3. **`CORE_RULES.md` (*Project Invariants*)** for project-wide boundaries or forbidden patterns.
+       4. **`LEARNINGS.md`** for concise 1–2 line domain-tagged traps (``- **[domain]** (`optional/path`) Trap → Rule``) or spike findings.
+       5. **`decisions/`** for major architectural trade-offs or non-obvious scope cuts.
+   - Prune any `LEARNINGS.md` entry that is now enforced by tooling/tests or whose anchored path/code was removed or replaced by this streak.
+5. **Spec Graduation (On the Final Streak Branch, Before Squash-Merge)**:
    - **Retire the Working Spec**: Delete `specs/[feature-name]-spec.md` on the final streak branch so stale working specs never rot in the repository—the automated tests are now the living specification.
    - **Decision Record (When Warranted)**: If meaningful architectural trade-offs or non-obvious scope cuts were made, distill the *why* and explicit non-goals into `decisions/YYYY-MM-DD-[topic].md` using `templates/DECISION_RECORD.md` in the same final streak branch.
 
@@ -113,6 +124,7 @@ Vertical streaks are intentionally thin and independently testable. Take full ad
    - Never let feature branches diverge for days or accumulate multiple unmerged vertical slices.
 2. **Squash-Merge Quickly & Often**:
    - As soon as a streak receives `[APPROVED]` sign-off in Phase 4, **squash-merge** it back into `main` (or the trunk integration branch) immediately so `main` stays clean with one atomic, green commit per vertical streak.
+   - When friction or learning distillation occurred on the branch, include optional structured footers in the squash commit body (`Review-Fixes: ...` and/or `Promoted-Learning: ...`) to preserve a lightweight forensic trail in `git blame`.
    - Keep integration risk near zero and eliminate merge hell.
 3. **Continuous Working State**:
    - Because each streak is green, refactored, and reviewed before merge, `main` remains in an always-deployable, always-green state.
