@@ -2,7 +2,7 @@
 
 A pure-markdown, zero-dependency, **stack-agnostic agentic workflow scaffold** that you can drop into **any project** (new or existing) and calibrate to your toolchain. 
 
-It enforces **Specification-Driven Development (SDD)** combined with **Dual TDD (Test-Driven Development & Trunk-Driven Development via short-lived branches)** and an **AI Interview / Challenger** mode.
+It enforces Specification-Driven Development combined with Test-Driven Development & short-lived branches) and an **AI Interview / Challenger** mode.
 
 ---
 
