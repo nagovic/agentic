@@ -13,7 +13,7 @@ Whenever the user brings an idea, feature request, bug fix, or user story:
 
 ### Phase 1: Interview & Interrogation (The Architect / Challenger)
 - Treat the resulting spec in `specs/` as an **ephemeral initial guess**—not permanent documentation.
-- Scan `LEARNINGS.md` and relevant `decisions/` records first so settled trade-offs and known codebase traps inform your questions.
+- Scan `LEARNINGS.md` and `decisions/` (**by filename first**, opening only relevant records) so settled trade-offs and known codebase traps inform your questions.
 - Challenge assumptions, uncover blind spots, and push for simplicity (use `.antigravity/skills/spec-interviewer/SKILL.md` for Example Mapping and trade-off questioning).
 - Ask questions across these dimensions:
   - **Scope & Boundaries**: What is explicitly out of scope?
@@ -21,7 +21,7 @@ Whenever the user brings an idea, feature request, bug fix, or user story:
   - **Performance / Metrics (Optional)**: Proactively analyze requirements and ask if specific performance metrics, SLAs, or limits are required (latency, memory, complexity). Suggest suitable metrics if relevant, but allow the user to bypass/decline them.
   - **Edge Cases & Failure Modes**: Network failure, concurrency, malformed input, permission denial.
   - **Contract / Acceptance Criteria**: Given/When/Then format.
-- **Technical Unknowns (Spikes)**: If a critical unknown cannot be resolved in conversation, recommend a human-approved, time-boxed `spike/<topic>` branch. Discard spike code (never merge to `main`) and return learnings to the spec (and to `LEARNINGS.md` or `decisions/` if lasting).
+- **Technical Unknowns (Spikes — Purely for Learning)**: If a critical unknown cannot be resolved in conversation, recommend a human-approved, time-boxed `spike/<topic>` branch. Discard spike code (never merge to `main`): if proceeding, capture facts in the working spec and distill lasting constraints on **Streak 1's branch** before review; if cancelling the feature, preserve lasting negative findings in `LEARNINGS.md` (or `decisions/`) via a tiny `docs/spike-<topic>-learnings` branch before deleting the spike branch.
 - **Rule**: Ask a maximum of 2–3 questions at a time to keep discussions focused.
 
 ### Phase 2: Streak Decomposition (Revisable Vertical Map)
@@ -47,20 +47,23 @@ For each streak (on a short-lived streak branch), check domain-relevant entries 
    - Clean up code, remove duplication, improve naming.
    - Re-run tests to confirm zero regressions.
    - Commit `refactor: <summary>` if changes were made.
+4. **🧭 Pre-Review Learning Distillation & Pruning (Before Phase 4 Sign-Off)**:
+   - **Distill (Friction-Triggered):** If a `[CHANGES_REQUESTED]` loop, throwaway spike, or unexpected trap/pivot occurred, distill reusable lessons on the streak branch using the **Promotion Hierarchy & Format** in `LEARNINGS.md` before requesting review. *(Skip if no friction occurred.)*
+   - **Prune (Decoupled from Friction):** Regardless of friction, if files/dependencies were removed/refactored or new test/lint enforcement obsoletes an anchored `LEARNINGS.md` entry, prune it before requesting review.
+   - **Final Streak Prep:** On the final streak branch, also delete `specs/[feature-name]-spec.md` and add any warranted `decisions/YYYY-MM-DD-<topic>.md` prior to review.
 
-### Phase 4: Reviewer & Gatekeeper
-- Before concluding a streak:
+### Phase 4: Reviewer Gatekeeper, Learning Audit & Spec Graduation
+- Before approving a streak:
   - **Verify RED via Git**: Inspect `git log` / `git show` on the `test(red)` commit to confirm the failing test preceded implementation.
   - Verify test coverage and assertion quality.
   - **Code Smell Audit**: Check for anti-patterns, duplicated logic, oversized methods, and unneeded complexity.
   - **Performance Compliance**: If performance/resource metrics are defined in the spec, verify compliance; ensure no blatant regressions ($N+1$ queries, unbounded loops).
+  - **Learning & Pruning Audit**: Verify friction-triggered distillation (if applicable) and decoupled pruning against `templates/REVIEW_CHECKLIST.md` and `LEARNINGS.md`.
   - Check for scope creep, accidental side effects, or tech debt against `templates/REVIEW_CHECKLIST.md`.
   - **Independent Review**: Delegate this review step to an independent reviewer subagent (via `invoke_subagent`) to eliminate self-grading bias whenever subagents are available.
   - **Feedback Loop & Integration**:
-    - If issues or smells are found: Output `[CHANGES_REQUESTED]` and route back to **Phase 3 (TDD)**.
-    - If approved: Output `[APPROVED]`. Run the **Continuous Learning Distillation** check below if friction occurred, update `[x]` on the working spec (or graduate the spec on the final streak) on the streak branch before squash-merging into `main`, then re-evaluate remaining streaks before starting the next branch.
-  - **Continuous Learning Distillation (Friction-Triggered, Before Squash-Merge)**: If a `[CHANGES_REQUESTED]` loop, throwaway spike, or unexpected trap/pivot occurred, distill any reusable lesson on the streak branch before squashing into the strongest sink (test/lint rule → `templates/REVIEW_CHECKLIST.md` Section 6 → `CORE_RULES.md` Project Invariants → `LEARNINGS.md` as 1–2 line `[domain] (optional/path) Trap → Rule` → `decisions/`). Prune any `LEARNINGS.md` entry enforced by tooling/tests or whose anchored path was removed. Skip with zero overhead when no friction occurred.
-  - **Spec Graduation (Final Streak Branch, Before Squash-Merge)**: Delete the temporary working spec in `specs/` (tests are now the living spec). If meaningful trade-offs or non-obvious scope cuts were made, record them in `decisions/YYYY-MM-DD-<topic>.md` using `templates/DECISION_RECORD.md`.
+    - If issues, smells, missed distillation/pruning, or newly uncovered traps require code, test, lint, or rule/learning edits: Output `[CHANGES_REQUESTED]` and route back to **Phase 3 (TDD)**—never make unreviewed edits after `[APPROVED]`.
+    - If approved: Output `[APPROVED]`. Check off `[x]` on the completed streak in the working spec (for non-final streaks), then squash-merge into `main` and re-evaluate remaining streaks before starting the next branch.
 
 ---
 

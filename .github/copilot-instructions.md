@@ -7,4 +7,4 @@ You must strictly adhere to the project workflow defined in `CORE_RULES.md`.
 2. **Slicing**: Break user stories into thin, vertical "Streaks" documented in `specs/`.
 3. **TDD Cycle**: Always prompt or produce tests first. Verify test failures before providing implementation code.
 4. **Reviewer Gate**: Evaluate every streak against `templates/REVIEW_CHECKLIST.md` before proceeding.
-5. **Continuous Learning**: Consult `LEARNINGS.md` before designing or coding; if a streak hits friction (`[CHANGES_REQUESTED]`, a spike, or a non-obvious trap), distill reusable lessons into the strongest sink before squash-merging.
+5. **Continuous Learning**: Consult `LEARNINGS.md` and `decisions/` (by filename first) before designing or coding. Before requesting Gatekeeper review, distill friction-triggered lessons per the Promotion Hierarchy in `LEARNINGS.md` and prune any obsoleted entries (even on smooth streaks).

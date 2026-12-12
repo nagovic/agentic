@@ -36,8 +36,8 @@ agentic/
 
 ### 0. Calibrate to Your Project (One-Time Setup)
 Because this scaffold is intentionally stack-agnostic, tailor it to your repository before running your first feature:
-- Fill in your test runner, linter/formatter, type-checker, and build commands in the **Project Toolchain & Calibration** section of [CORE_RULES.md](./CORE_RULES.md).
-- Add stack-specific rules and architectural boundaries to Section 6 of [REVIEW_CHECKLIST.md](./templates/REVIEW_CHECKLIST.md).
+- Fill in your test runner, linter/formatter, type-checker, build commands, and proactive **Project Invariants** in [CORE_RULES.md](./CORE_RULES.md).
+- Add repeatable Phase 4 Gatekeeper checks for stack-specific anti-patterns to Section 6 of [REVIEW_CHECKLIST.md](./templates/REVIEW_CHECKLIST.md).
 
 **Optional — Bootstrap Mode (Agent-Assisted Calibration):** After copying the files, you can ask your agent to inspect your repo and draft the calibration for your review:
 > *"Inspect this repository's stack, test setup, linter/type-checker, and conventions, then propose updates to `CORE_RULES.md` (Project Toolchain section) and `templates/REVIEW_CHECKLIST.md` to fit this project. Do not modify application code."*
@@ -46,23 +46,23 @@ Because this scaffold is intentionally stack-agnostic, tailor it to your reposit
 Whenever you start a non-trivial project, feature, or bug fix:
 - Simply tell your AI agent:
   > *"I want to build [XYZ]. Run the agentic workflow on this."*
-- The AI will immediately enter **Interrogation Mode** (Example Mapping, challenging assumptions, defining non-goals, or recommending a throwaway `spike/` branch if blocked by a technical unknown) and draft an initial working spec in `specs/`.
+- The AI will immediately enter **Interrogation Mode**—scanning [LEARNINGS.md](./LEARNINGS.md) and `decisions/` (by filename first), then running Example Mapping, challenging assumptions, defining non-goals, or recommending a throwaway `spike/` branch (purely for learning) if blocked by a technical unknown—and draft an initial working spec in `specs/`.
 
 > **Note on Trivial Changes:** This workflow intentionally has no "fast-track" bypass for typos, formatting tweaks, or one-line edits. Handle trivial edits manually in your editor—use the agent when the change warrants a spec, a failing test, and a review gate.
 
 ### 2. Slicing into a Revisable Streak Map
 - Once initial acceptance criteria (`Given / When / Then`) are aligned, the AI sketches a revisable map of thin vertical **Streaks**. Only the active streak is locked; remaining streaks are re-evaluated after each merge.
 
-### 3. The TDD Cycle for Each Streak (Micro-Commits)
+### 3. The TDD Cycle for Each Streak (Micro-Commits & Pre-Review Learning)
 On a short-lived streak branch:
 - **RED**: The agent writes a failing test, verifies it fails, and commits `test(red): ...`.
 - **GREEN**: The agent implements minimal code to pass the test and commits `feat(green): ...`.
 - **REFACTOR**: The agent cleans up while keeping tests green and commits `refactor: ...` (if needed).
+- **Pre-Review Distill & Prune**: If friction occurred (a `[CHANGES_REQUESTED]` loop, a throwaway `spike/`, or a non-obvious trap), distill reusable lessons on the branch following the Promotion Hierarchy in [LEARNINGS.md](./LEARNINGS.md). Regardless of friction, prune any `LEARNINGS.md` entries obsoleted by removed/refactored paths or new test/lint enforcement. (On the final streak, also retire the working spec in `specs/` and add any warranted `decisions/` record prior to review.)
 
-### 4. Reviewer Gatekeeper, Continuous Learning & Spec Graduation
-- The gatekeeper inspects `git log` / `test(red)` and evaluates [REVIEW_CHECKLIST.md](./templates/REVIEW_CHECKLIST.md) before squash-merging the streak into `main`.
-- If a streak hit friction (a `[CHANGES_REQUESTED]` loop, a throwaway `spike/`, or a non-obvious trap), distill reusable lessons on the streak branch before squashing into the strongest sink (test/lint rule, Section 6 of [REVIEW_CHECKLIST.md](./templates/REVIEW_CHECKLIST.md), [CORE_RULES.md](./CORE_RULES.md), [LEARNINGS.md](./LEARNINGS.md), or `decisions/`).
-- When the final streak completes, delete the temporary working spec in `specs/` (the tests are now the living spec) and, if meaningful trade-offs or non-obvious scope cuts were made, record the *why* in `decisions/` using [DECISION_RECORD.md](./templates/DECISION_RECORD.md).
+### 4. Reviewer Gatekeeper & Integration
+- The gatekeeper inspects `git log` / `test(red)`, code hygiene, and learning/pruning edits against [REVIEW_CHECKLIST.md](./templates/REVIEW_CHECKLIST.md) **before** issuing `[APPROVED]`, then squash-merges the streak into `main`.
+- If a negative `spike/` branch cancels a feature before Streak 1 ever runs, preserve the lasting discovery in [LEARNINGS.md](./LEARNINGS.md) (or `decisions/`) via a tiny `docs/spike-<topic>-learnings` branch before deleting the spike branch.
 
 ---
 
@@ -80,4 +80,4 @@ cp -r /path/to/agentic/CORE_RULES.md \
       /path/to/agentic/decisions \
       /path/to/your-project/
 ```
-If copying into an existing project, merge `CLAUDE.md` and `.github/copilot-instructions.md` instead of overwriting them. Antigravity, Claude Code, and Copilot will automatically detect their respective configuration files in the root—then complete **Step 0 (Calibrate)** before starting your first feature.
+If copying into an existing project (or upgrading the scaffold), merge—don't overwrite—`CLAUDE.md`, `.github/copilot-instructions.md`, and any accumulated `LEARNINGS.md`. Antigravity, Claude Code, and Copilot will automatically detect their respective configuration files in the root—then complete **Step 0 (Calibrate)** before starting your first feature.

@@ -5,7 +5,7 @@ description: Conducts architect-level requirement interrogation using Example Ma
 
 # Spec Interviewer Skill
 
-Use this skill when the user introduces a new idea, feature, or bug fix—before writing production code. First scan `LEARNINGS.md` and relevant `decisions/` records so prior architectural decisions and known codebase traps inform your questions.
+Use this skill when the user introduces a new idea, feature, or bug fix—before writing production code. First scan `LEARNINGS.md` and `decisions/` (**by filename first**, reading only relevant records) so prior architectural decisions and known codebase traps inform your questions.
 
 > **Core Philosophy — Specs Are an Initial Guess:** A spec is a lightweight, disposable alignment artifact, not a Waterfall contract. Its job is to eliminate silent LLM assumptions *before* coding, then graduate into **executable tests**, **production code**, and (when meaningful trade-offs occurred) a **Decision Record** in `decisions/`.
 
@@ -28,14 +28,16 @@ Never accept ambiguous adjectives (*"fast"*, *"secure"*, *"clean"*, *"scalable"*
   3. Security / permission boundaries
   4. Optional performance or resource limits
 
-## 3. Detecting Technical Unknowns (Time-Boxed Throwaway Spikes)
+## 3. Detecting Technical Unknowns (Time-Boxed Throwaway Spikes — Purely for Learning)
 Sometimes conversation cannot answer a critical question (e.g., *"Does this third-party API support streaming?"*, *"Can library X run in our runtime?"*).
-- **Do not guess in the spec.** Instead, propose a **human-approved, time-boxed Spike**.
+- **Do not guess in the spec.** Instead, propose a **human-approved, time-boxed Spike**—spikes exist **purely for learning**.
 - **Hard Spike Rules:**
   1. Requires explicit user approval before writing any exploratory code.
   2. Must run on a dedicated `spike/<topic>` branch.
   3. **Spike code is always discarded—never merged into `main`.**
-  4. Capture only the discovered facts/constraints, delete or abandon the spike branch, and return to the working spec + strict TDD. If a discovered constraint has lasting value beyond this feature, distill it into `LEARNINGS.md` (or `decisions/` for macro trade-offs).
+  4. **Preserve the learning before deleting `spike/<topic>`:**
+     - *If proceeding with the feature*: capture discovered facts/constraints in Section 2 of the working spec, then distill any lasting constraints/gotchas into `LEARNINGS.md` (or `decisions/` for macro trade-offs) on **Streak 1's branch** before Gatekeeper review.
+     - *If the spike cancels or defers the feature*: commit the lasting finding to `LEARNINGS.md` (or `decisions/`) via a tiny `docs/spike-<topic>-learnings` branch so hard-won negative findings are never lost.
 
 ## 4. Vertical vs. Horizontal Slicing (Revisable Streak Map)
 Decompose the story into a **revisable map of thin vertical Streaks**.
@@ -59,4 +61,4 @@ Before adding a streak, ask: *"Can this slice be verified end-to-end as observab
 ## 5. Spec Output & Graduation
 1. Save the working guess to `specs/[feature-name]-spec.md` using `templates/STORY_TEMPLATE.md`.
 2. Update the streak map as slices complete or pivot.
-3. **Graduate on completion:** Once the final streak is merged, delete `specs/[feature-name]-spec.md` (the automated tests are now the living specification). If meaningful architectural trade-offs or non-obvious scope cuts were made, distill the *why* into `decisions/YYYY-MM-DD-[topic].md` using `templates/DECISION_RECORD.md`.
+3. **Graduate on completion:** On the final streak branch (prior to Gatekeeper review and squash-merge), delete `specs/[feature-name]-spec.md` (the automated tests are now the living specification) and, if meaningful architectural trade-offs or non-obvious scope cuts were made, distill the *why* into `decisions/YYYY-MM-DD-[topic].md` using `templates/DECISION_RECORD.md`.

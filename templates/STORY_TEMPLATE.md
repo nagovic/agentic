@@ -1,6 +1,6 @@
 # Feature / Intent Working Spec (Initial Guess)
 
-> **Lifecycle:** This file is a temporary working guess. Revise remaining streaks after each merged slice. Once the final streak merges, **delete this file** (the tests are the living spec) and, if meaningful architectural trade-offs or non-obvious scope cuts were made, record the *why* in `decisions/YYYY-MM-DD-[topic].md` using `templates/DECISION_RECORD.md`.
+> **Lifecycle:** This file is a temporary working guess. Revise remaining streaks after each merged slice. On the final streak branch (prior to Gatekeeper review and squash-merge), **delete this file** (the tests are the living spec) and, if meaningful architectural trade-offs or non-obvious scope cuts were made, record the *why* in `decisions/YYYY-MM-DD-[topic].md` using `templates/DECISION_RECORD.md`.
 
 ## 1. Intent / User Story
 **As a** [role/user]  
@@ -13,6 +13,7 @@
 - **Assumption 1**: [Challenge & Resolution]
 - **Assumption 2**: [Challenge & Resolution]
 - **Performance / Resource Metrics (Optional)**: [User-defined or suggested metrics (e.g. latency, throughput, memory), or "None / Bypassed"]
+- **Spike Findings (If Any)**: [Discovered facts/constraints from a throwaway `spike/<topic>` branch — distill lasting ones on Streak 1's branch before review]
 - **Out of Scope**: [What we explicitly decided NOT to build]
 
 ---

@@ -29,12 +29,13 @@ Evaluate the streak against this checklist before marking it complete or merging
 ### 5. Trunk-Based Integration, Continuous Learning & Spec Graduation
 - [ ] Is this streak small, self-contained, and ready to squash-merge into `main` without breaking existing workflows?
 - [ ] If exposing unfinished capabilities, is it safely hidden or gated behind a feature flag?
-- [ ] *(If friction occurred: `[CHANGES_REQUESTED]`, throwaway spike, or unexpected trap)* Were non-obvious lessons distilled into the strongest sink (test/lint rule, Section 6 below, `CORE_RULES.md`, `LEARNINGS.md`, or `decisions/`) before squash-merging, and were obsolete `LEARNINGS.md` entries pruned? *(Otherwise mark N/A)*
+- [ ] *(If friction occurred: `[CHANGES_REQUESTED]`, throwaway spike, or unexpected trap)* Were reusable lessons distilled on the branch prior to review using the Promotion Hierarchy in `LEARNINGS.md`? *(Otherwise mark N/A)*
+- [ ] *(Decoupled from friction — if files/dependencies were removed/refactored or new test/lint enforcement was added)* Were obsoleted or newly enforced `LEARNINGS.md` entries pruned? *(Otherwise mark N/A)*
 - [ ] *(Final streak only)* Is the temporary working spec in `specs/` deleted, and—if meaningful trade-offs or non-obvious scope cuts were made—has a Decision Record been added under `decisions/`?
 
-### 6. Project-Specific Rules & Tooling (Calibrate for Your Stack)
+### 6. Project-Specific Verification Checks & Tooling (Calibrate for Your Stack)
 - [ ] Do the project's configured linter, formatter, and type-checker pass cleanly? *(See `CORE_RULES.md`)*
-- [ ] `[Add project-specific architectural boundaries, naming conventions, or stack anti-patterns here]`
+- [ ] `[Add repeatable Phase 4 Gatekeeper checks for recurring review failures or stack anti-patterns that cannot yet be automated by a linter — graduate into lint rules when possible]`
 
 ---
 
