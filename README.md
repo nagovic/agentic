@@ -13,6 +13,7 @@ Copy the workflow files into the root of your project (excluding `.git` and this
 ```bash
 # Example: Copying workflow files into a new or existing project
 cp -r /path/to/agentic/CORE_RULES.md \
+      /path/to/agentic/LEARNINGS.md \
       /path/to/agentic/CLAUDE.md \
       /path/to/agentic/workflow.json \
       /path/to/agentic/.antigravity \
@@ -32,8 +33,8 @@ No package managers, no global CLI tools, and no build steps—just calibrate th
 This repository is an **intentionally agnostic workflow skeleton**. While it requires zero dependencies to install, you must tailor it to fit your specific stack before running your first feature:
 
 1. **Define Your Toolchain (`CORE_RULES.md`):** Fill in the **Project Toolchain & Calibration** section in `CORE_RULES.md` (the single source of truth for all agents) with your exact test runner, linter/formatter, type-checker, and build commands so the agent knows how to verify the 🔴 **RED**, 🟢 **GREEN**, 🔵 **REFACTOR**, and **Reviewer Gate** phases.
-2. **Customize the Rubric (`templates/REVIEW_CHECKLIST.md`):** Add your project's architectural boundaries, naming conventions, and stack-specific anti-patterns to Section 6 of the Reviewer Gate.
-3. **Protect Existing Configs:** If copying into an existing project, merge (don't overwrite) your existing `.gitignore`, `CLAUDE.md`, or `.github/copilot-instructions.md`.
+2. **Customize the Rubric (`templates/REVIEW_CHECKLIST.md`):** Add repeatable Phase 4 Gatekeeper checks for stack-specific anti-patterns to Section 6 (and put proactive upfront boundaries in `CORE_RULES.md`'s *Project Invariants*).
+3. **Protect Existing Configs & Learnings:** If copying into an existing project (or upgrading the scaffold), merge—don't overwrite—your existing `.gitignore`, `CLAUDE.md`, `.github/copilot-instructions.md`, or accumulated `LEARNINGS.md`.
 
 > **Note on Trivial Changes:** This workflow is purposefully heavy and does not include a "fast-track" bypass for typos, formatting tweaks, or one-line edits. If a change is too small to warrant a spec and a failing test, **do it manually in your editor**—reserve the agent for real engineering work.
 
@@ -76,13 +77,13 @@ Whenever you interact with the agent, the flow runs as follows:
    - 🔴 RED: Writes automated test, verifies it fails, commits `test(red): ...`.
    - 🟢 GREEN: Writes minimal code to pass the test, commits `feat(green): ...`.
    - 🔵 REFACTOR: Cleans up code while keeping tests green, commits `refactor: ...` (if needed).
+   - 🧭 PRE-REVIEW DISTILL & PRUNE: If friction occurred (`[CHANGES_REQUESTED]`, spike, or trap), distills reusable lessons per `LEARNINGS.md`'s Promotion Hierarchy; regardless of friction, prunes obsoleted `LEARNINGS.md` entries. (On final streak: retires working spec and adds any warranted `decisions/` ADR.)
    │
    ▼
-5. REVIEWER GATE & GRADUATION:
-   - Audits `git log` / `test(red)` commit and evaluates against `templates/REVIEW_CHECKLIST.md`.
+5. REVIEWER GATE & INTEGRATION:
+   - Audits `git log` / `test(red)` commit, code hygiene, and learning/pruning edits against `templates/REVIEW_CHECKLIST.md`.
    - If changes requested: loops back to TDD cycle.
-   - If approved: squash-merges streak into `main` and re-evaluates remaining streaks.
-   - On final streak: deletes the working spec (tests are the living spec) and, if real trade-offs occurred, records the *why* in `decisions/`.
+   - If approved: squash-merges streak into `main` (with optional `Review-Fixes:` / `Promoted-Learning:` footers) and re-evaluates remaining streaks.
 ```
 
 ---
@@ -90,6 +91,7 @@ Whenever you interact with the agent, the flow runs as follows:
 ## Repository Files Overview
 
 - **`CORE_RULES.md`**: The central operational constitution for the agents (4-Phase pipeline).
+- **`LEARNINGS.md`**: Curated, anti-rot repository memory for tactical gotchas, spike findings, and traps avoided across squash-merged streaks.
 - **`CLAUDE.md`**: Claude Code entry point.
 - **`.github/copilot-instructions.md`**: GitHub Copilot entry point.
 - **`.antigravity/rules/workflow.md`**: Antigravity entry point rule.
