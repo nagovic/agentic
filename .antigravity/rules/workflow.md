@@ -54,6 +54,7 @@ For each streak (on a short-lived streak branch), check domain-relevant entries 
 
 ### Phase 4: Reviewer Gatekeeper, Learning Audit & Spec Graduation
 - Before approving a streak:
+  - **Deterministic Guardrail Check**: Run `sh scripts/verify-streak.sh` first (treat failures as `[CHANGES_REQUESTED]` and investigate every `[WARN]`; governance edits require explicit human sign-off via `--allow-governance`).
   - **Verify RED via Git**: Inspect `git log` / `git show` on the `test(red)` commit to confirm the failing test preceded implementation.
   - Verify test coverage and assertion quality.
   - **Code Smell Audit**: Check for anti-patterns, duplicated logic, oversized methods, and unneeded complexity.

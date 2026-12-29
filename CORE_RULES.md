@@ -11,6 +11,8 @@
 - **Test Command (RED / GREEN / REFACTOR)**: `[e.g., pytest, cargo test, pnpm test, go test ./...]`
 - **Lint / Format / Type-Check Command (REFACTOR / REVIEW)**: `[e.g., ruff check ., pnpm lint && pnpm typecheck, cargo clippy]`
 - **Build / Verify Command (Optional)**: `[e.g., pnpm build, cargo build, or N/A]`
+- **Streak Guardrail Command (REVIEW)**: `sh scripts/verify-streak.sh` *(opt-in hook: `git config core.hooksPath .githooks`; CI template: `templates/ci-streak-guard.yml`)*
+- **Test File Path Regex (Optional — `STREAK_TEST_PATH_REGEX`)**: `[default matches tests/, __tests__/, *.test.*, *_test.*, *.spec.*, *Test(s).*; set to a custom ERE or 'off' if your stack differs]`
 - **Project Invariants & Architecture Notes (Optional)**: `[Proactive upfront boundaries, naming rules, or forbidden patterns read before coding — graduate growing lists into automated lint rules when possible]`
 
 ---
@@ -102,6 +104,7 @@ Because squash-merging discards intermediate commits (and `specs/` / `spike/` br
 ## Phase 4: Reviewer Gatekeeper Sign-Off & Integration
 Before merging a streak:
 1. **Gatekeeper Evaluation**: Check the complete branch diff against `templates/REVIEW_CHECKLIST.md`:
+   - **Deterministic Guardrail Check**: Run `sh scripts/verify-streak.sh` first (enforces `spike/*` block, spec graduation hygiene, `LEARNINGS.md` anti-rot/cap/no-SHA rules, governance tamper protection, and `test(red)` → `feat/fix(green)` commit order & RED isolation). Governance tamper alerts require explicit human sign-off via `--allow-governance` (never self-authorized by the agent). Investigate every `[WARN]` (e.g., GREEN modifying RED test files).
    - **Verifiable RED Proof**: Inspect `git log` / `git show` on the `test(red)` commit to confirm the test was committed and verified failing *before* production code was added.
    - **Test Rigor**: Did the test truly verify the business logic?
    - **Code Smell Investigation**: Check for anti-patterns and smells (e.g., duplicated logic, long methods, bloated parameter lists, tight coupling, inappropriate intimacy, hidden side effects).

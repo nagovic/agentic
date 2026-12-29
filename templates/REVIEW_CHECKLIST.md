@@ -3,6 +3,7 @@
 Evaluate the streak against this checklist before marking it complete or merging:
 
 ### 1. Verification & Test Rigor
+- [ ] Does `sh scripts/verify-streak.sh` pass cleanly (RED→GREEN order, test-only RED diff, `LEARNINGS.md` anti-rot, spec/spike hygiene, and governance protection), with any warnings investigated?
 - [ ] Does branch git history (`git log` / `test(red)` commit) verify the test was committed and confirmed failing in RED before production code was added?
 - [ ] Does the test assert specific behavior and error conditions, not just truthy/falsy values?
 - [ ] Does the test mock boundary services appropriately without mocking the logic under test?

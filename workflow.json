@@ -12,6 +12,7 @@
     "tdd": {
       "phases": ["red", "green", "refactor"]
     },
-    "learning_file": "LEARNINGS.md"
+    "learning_file": "LEARNINGS.md",
+    "verifier": "scripts/verify-streak.sh"
   }
 }
