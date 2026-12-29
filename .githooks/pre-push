@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+
+# Opt-in pre-push hook for the agentic framework.
+# Enable with: git config core.hooksPath .githooks
+
+REPO_ROOT=$(git rev-parse --show-toplevel)
+exec sh "$REPO_ROOT/scripts/verify-streak.sh"

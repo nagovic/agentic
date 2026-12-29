@@ -1,0 +1,31 @@
+# Copyable GitHub Actions template for mechanical streak guardrails.
+# To enable, copy this file to: .github/workflows/streak-guard.yml
+
+name: Streak Guard
+
+on:
+  pull_request:
+
+jobs:
+  verify-streak:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run streak guardrail verifier
+        env:
+          ALLOW_GOV: ${{ contains(github.event.pull_request.labels.*.name, 'governance-approved') }}
+        run: |
+          if [ "$ALLOW_GOV" = "true" ]; then
+            sh scripts/verify-streak.sh \
+              --base "origin/${{ github.base_ref }}" \
+              --branch "${{ github.head_ref }}" \
+              --allow-governance
+          else
+            sh scripts/verify-streak.sh \
+              --base "origin/${{ github.base_ref }}" \
+              --branch "${{ github.head_ref }}"
+          fi
