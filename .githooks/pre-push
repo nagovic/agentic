@@ -4,5 +4,37 @@ set -eu
 # Opt-in pre-push hook for the agentic framework.
 # Enable with: git config core.hooksPath .githooks
 
+ZERO_OID='0000000000000000000000000000000000000000'
 REPO_ROOT=$(git rev-parse --show-toplevel)
-exec sh "$REPO_ROOT/scripts/verify-streak.sh"
+HEAD_OID=$(git rev-parse HEAD 2>/dev/null || true)
+
+checked=0
+while IFS=' ' read -r local_ref local_oid remote_ref _remote_oid; do
+  [ -n "${local_ref:-}" ] || continue
+  # Skip remote deletions and tag pushes
+  if [ "$local_oid" = "$ZERO_OID" ]; then
+    continue
+  fi
+  case "$remote_ref" in
+    refs/tags/*) continue ;;
+  esac
+
+  case "$local_ref" in
+    refs/heads/*) branch=${local_ref#refs/heads/} ;;
+    *) branch=${remote_ref#refs/heads/} ;;
+  esac
+
+  if [ -n "$HEAD_OID" ] && [ "$local_oid" != "$HEAD_OID" ]; then
+    printf '[INFO] pre-push: skipping non-HEAD ref %s (%s != HEAD).\n' "$local_ref" "$local_oid"
+    continue
+  fi
+
+  checked=1
+  sh "$REPO_ROOT/scripts/verify-streak.sh" --branch "$branch"
+done
+
+# If invoked manually without stdin lines, check the current checkout
+if [ "$checked" -eq 0 ] && [ -t 0 ]; then
+  exec sh "$REPO_ROOT/scripts/verify-streak.sh"
+fi
+

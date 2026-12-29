@@ -1,6 +1,6 @@
 # PROJECT CONSTITUTION & AGENT DIRECTIVES
 
-> **Zero Dependencies, Calibrated to Your Stack**: This repository contains pure markdown instructions and file conventions for **Antigravity**, **Claude Code**, and **GitHub Copilot**. Fill in the **Project Toolchain & Calibration** section below before running your first feature.
+> **Zero Dependencies, Calibrated to Your Stack**: This repository contains markdown instructions, file conventions, and optional POSIX guardrails for **Antigravity**, **Claude Code**, and **GitHub Copilot**. Fill in the **Project Toolchain & Calibration** section below before running your first feature.
 
 ---
 

@@ -16,9 +16,15 @@ SKIP_TDD="${STREAK_SKIP_TDD:-0}"
 
 FAIL_COUNT=0
 WARN_COUNT=0
+TMP_DIR=""
 
-TMP_DIR=$(mktemp -d "${TMPDIR:-/tmp}/verify-streak.XXXXXX")
-trap 'rm -rf "$TMP_DIR"' EXIT HUP INT TERM
+cleanup() {
+  [ -n "${TMP_DIR:-}" ] && rm -rf "$TMP_DIR"
+}
+trap cleanup EXIT
+trap 'cleanup; exit 129' HUP
+trap 'cleanup; exit 130' INT
+trap 'cleanup; exit 143' TERM
 
 usage() {
   cat <<'EOF'
@@ -56,11 +62,16 @@ log_ok() {
 is_protected_file() {
   case "$1" in
     CORE_RULES.md|\
+    CLAUDE.md|\
+    .github/copilot-instructions.md|\
+    .antigravity/rules/workflow.md|\
+    .antigravity/skills/streak-gatekeeper/SKILL.md|\
+    workflow.json|\
     templates/REVIEW_CHECKLIST.md|\
     scripts/verify-streak.sh|\
     .githooks/pre-push|\
     templates/ci-streak-guard.yml|\
-    .github/workflows/streak-guard.yml)
+    .github/workflows/*)
       return 0
       ;;
     *)
@@ -127,6 +138,11 @@ fi
 REPO_ROOT=$(git rev-parse --show-toplevel)
 cd "$REPO_ROOT" || exit 2
 
+TMP_DIR=$(mktemp -d "${TMPDIR:-/tmp}/verify-streak.XXXXXX") || {
+  printf 'Error: failed to create temporary directory.\n' >&2
+  exit 2
+}
+
 if [ -z "$BRANCH_NAME" ]; then
   BRANCH_NAME=$(git symbolic-ref --short HEAD 2>/dev/null || true)
 fi
@@ -150,6 +166,7 @@ case "$BRANCH_NAME" in
 esac
 
 spec_found=0
+spec_errors=0
 for spec_file in specs/*-spec.md; do
   [ -f "$spec_file" ] || continue
   spec_base=$(basename "$spec_file")
@@ -176,20 +193,22 @@ for spec_file in specs/*-spec.md; do
       else if ($0 ~ /^[[:space:]]*-[[:space:]]+\[ \]/) all_unchecked++
     }
     END {
-      if (saw_section && (checked + unchecked > 0)) {
+      if (saw_section) {
         printf "%d %d\n", checked + 0, unchecked + 0
       } else {
         printf "%d %d\n", all_checked + 0, all_unchecked + 0
       }
     }
   ' "$spec_file")
-  s_checked=$(printf '%s\n' "$counts" | awk '{print $1}')
-  s_unchecked=$(printf '%s\n' "$counts" | awk '{print $2}')
+  set -- $counts
+  s_checked=$1
+  s_unchecked=$2
   if [ "$s_checked" -gt 0 ] && [ "$s_unchecked" -eq 0 ]; then
     log_fail "[spec] Working spec '$spec_file' has all $s_checked streaks checked off — delete it before merging (or graduate lasting trade-offs to decisions/)."
+    spec_errors=1
   fi
 done
-if [ "$spec_found" -eq 1 ] && [ "$FAIL_COUNT" -eq 0 ]; then
+if [ "$spec_found" -eq 1 ] && [ "$spec_errors" -eq 0 ]; then
   log_ok "[spec] Active working specs are properly in progress."
 fi
 
@@ -225,10 +244,12 @@ if [ -f "LEARNINGS.md" ]; then
       }
       return out
     }
-    function check_sha(line, lineno,    low, n, i, tok) {
+    function check_sha(line, lineno,    low, matched, n, i, tok) {
       low = tolower(line)
-      if (low ~ /(^|[^0-9a-z_-])(commit|sha|rev)[[:space:]]+[0-9a-f]{7,40}([^0-9a-z_-]|$)/) {
-        print "SHA:" lineno ":" line
+      if (match(low, /(^|[^0-9a-z_-])(commit|sha|rev)[[:space:]]+[`"'"'"']?[0-9a-f]{7,40}[`"'"'"']?([^0-9a-z_-]|$)/)) {
+        matched = substr(low, RSTART, RLENGTH)
+        gsub(/^[^0-9a-z]+|[^0-9a-z]+$/, "", matched)
+        print "SHA:" lineno ":" matched
         return
       }
       n = split(low, parts, /[^0-9a-z_#-]+/)
@@ -258,9 +279,9 @@ if [ -f "LEARNINGS.md" ]; then
       clean = strip_comments($0)
       if (clean ~ /^[[:space:]]*$/) next
       body = clean
-      if (clean ~ /^[[:space:]]*-[[:space:]]+/) {
+      if (clean ~ /^-[[:space:]]+/) {
         count++
-        if (match(clean, /^[[:space:]]*-[[:space:]]+\*\*\[[^]]+\]\*\*[[:space:]]+\(`[^`]+`\)/)) {
+        if (match(clean, /^-[[:space:]]+\*\*\[[^]]+\]\*\*[[:space:]]+\(`[^`]+`\)/)) {
           prefix = substr(clean, RSTART, RLENGTH)
           body = substr(clean, RSTART + RLENGTH)
           if (match(prefix, /\(`[^`]+`\)/)) {
@@ -343,7 +364,7 @@ if [ "$RUN_BRANCH_CHECKS" -eq 1 ]; then
   git log --reverse --format="%H${TAB}%s" "$BASE_REF..HEAD" > "$COMMITS_FILE"
   if [ -s "$COMMITS_FILE" ]; then
     HAS_COMMITS=1
-    git diff --name-only "$BASE_REF...HEAD" > "$DIFF_FILES"
+    git diff --name-only --no-renames "$BASE_REF...HEAD" > "$DIFF_FILES"
   else
     log_info "No commits in $BASE_REF..HEAD — skipping branch-only governance and TDD commit checks."
     RUN_BRANCH_CHECKS=0
@@ -385,7 +406,7 @@ if [ "$RUN_BRANCH_CHECKS" -eq 1 ] && [ "$HAS_COMMITS" -eq 1 ]; then
         all_md=1
         while IFS= read -r changed_file; do
           [ -n "$changed_file" ] || continue
-          if ! printf '%s\n' "$changed_file" | grep -Eq '(^|/)(LEARNINGS\.md|README\.md|QUICKSTART\.md)$|\.md$'; then
+          if ! printf '%s\n' "$changed_file" | grep -Eq -- '\.md$'; then
             all_md=0
             break
           fi
@@ -393,7 +414,7 @@ if [ "$RUN_BRANCH_CHECKS" -eq 1 ] && [ "$HAS_COMMITS" -eq 1 ]; then
 
         has_green_on_docs=0
         while IFS="$TAB" read -r _sha _subj; do
-          if printf '%s\n' "$_subj" | grep -Eq '^(feat|fix)\(green\):[[:space:]]+'; then
+          if printf '%s\n' "$_subj" | grep -Eq -- '^(feat|fix)\(green\):[[:space:]]+'; then
             has_green_on_docs=1
             break
           fi
@@ -414,30 +435,30 @@ if [ "$RUN_BRANCH_CHECKS" -eq 1 ] && [ "$HAS_COMMITS" -eq 1 ]; then
 
       while IFS="$TAB" read -r sha subject; do
         [ -n "$sha" ] || continue
-        if printf '%s\n' "$subject" | grep -Eq '^test\(red\):[[:space:]]+'; then
+        if printf '%s\n' "$subject" | grep -Eq -- '^test\(red\):[[:space:]]+'; then
           seen_red=1
           commit_files="$TMP_DIR/commit-files.txt"
-          git diff-tree --no-commit-id --name-only -r --root "$sha" > "$commit_files"
+          git diff-tree --no-commit-id --name-only --no-renames -r --root "$sha" > "$commit_files"
           while IFS= read -r cfile; do
             [ -n "$cfile" ] || continue
             printf '%s\n' "$cfile" >> "$red_files"
             if [ "$TEST_REGEX" != "off" ]; then
-              if ! printf '%s\n' "$cfile" | grep -Eq "$TEST_REGEX"; then
+              if ! printf '%s\n' "$cfile" | grep -Eq -- "$TEST_REGEX"; then
                 log_fail "[tdd] RED commit $(printf '%.7s' "$sha") ('$subject') modified non-test file: $cfile"
                 tdd_failed=1
               fi
             fi
           done < "$commit_files"
-        elif printf '%s\n' "$subject" | grep -Eq '^(feat|fix)\(green\):[[:space:]]+'; then
+        elif printf '%s\n' "$subject" | grep -Eq -- '^(feat|fix)\(green\):[[:space:]]+'; then
           if [ "$seen_red" -eq 0 ]; then
             log_fail "[tdd] GREEN commit $(printf '%.7s' "$sha") ('$subject') appears before any test(red): commit."
             tdd_failed=1
           fi
           commit_files="$TMP_DIR/commit-files.txt"
-          git diff-tree --no-commit-id --name-only -r --root "$sha" > "$commit_files"
+          git diff-tree --no-commit-id --name-only --no-renames -r --root "$sha" > "$commit_files"
           while IFS= read -r cfile; do
             [ -n "$cfile" ] || continue
-            if [ -s "$red_files" ] && grep -Fxq "$cfile" "$red_files"; then
+            if [ -s "$red_files" ] && grep -Fxq -- "$cfile" "$red_files"; then
               log_warn "[tdd] GREEN commit $(printf '%.7s' "$sha") modified test file from test(red): ($cfile) — Gatekeeper: verify assertions were not weakened."
             fi
           done < "$commit_files"

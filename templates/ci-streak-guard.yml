@@ -5,6 +5,10 @@ name: Streak Guard
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
 
 jobs:
   verify-streak:
@@ -18,14 +22,16 @@ jobs:
       - name: Run streak guardrail verifier
         env:
           ALLOW_GOV: ${{ contains(github.event.pull_request.labels.*.name, 'governance-approved') }}
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
         run: |
           if [ "$ALLOW_GOV" = "true" ]; then
             sh scripts/verify-streak.sh \
-              --base "origin/${{ github.base_ref }}" \
-              --branch "${{ github.head_ref }}" \
+              --base "origin/$BASE_REF" \
+              --branch "$HEAD_REF" \
               --allow-governance
           else
             sh scripts/verify-streak.sh \
-              --base "origin/${{ github.base_ref }}" \
-              --branch "${{ github.head_ref }}"
+              --base "origin/$BASE_REF" \
+              --branch "$HEAD_REF"
           fi

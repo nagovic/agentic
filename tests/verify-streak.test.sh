@@ -4,6 +4,9 @@ set -u
 # Zero-dependency POSIX test suite for scripts/verify-streak.sh
 # Runs in isolated temporary git repositories; compatible with macOS BSD & Linux GNU.
 
+# Ensure clean environment so ambient vars don't leak into tests
+unset STREAK_BASE_REF STREAK_BRANCH_NAME STREAK_TEST_PATH_REGEX STREAK_MAX_LEARNINGS STREAK_ALLOW_GOVERNANCE STREAK_SKIP_TDD
+
 REPO_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 VERIFIER="$REPO_ROOT/scripts/verify-streak.sh"
 
@@ -64,7 +67,7 @@ assert_output_not_contains() {
 
 new_repo() {
   _dir=$(mktemp -d "$TMP_ROOT/repo.XXXXXX")
-  mkdir -p "$_dir/src" "$_dir/tests" "$_dir/specs" "$_dir/decisions" "$_dir/templates" "$_dir/scripts"
+  mkdir -p "$_dir/src" "$_dir/tests" "$_dir/specs" "$_dir/decisions" "$_dir/templates" "$_dir/scripts" "$_dir/.githooks" "$_dir/.github/workflows" "$_dir/.antigravity/rules" "$_dir/.antigravity/skills/streak-gatekeeper"
   git init -b main "$_dir" >/dev/null 2>&1 || {
     git init "$_dir" >/dev/null 2>&1
     git -C "$_dir" symbolic-ref HEAD refs/heads/main >/dev/null 2>&1
@@ -76,8 +79,16 @@ new_repo() {
   printf 'initial\n' > "$_dir/src/app.sh"
   printf '#!/bin/sh\nexit 0\n' > "$_dir/tests/app.test.sh"
   printf '# Core Rules\n' > "$_dir/CORE_RULES.md"
+  printf '# Claude\n' > "$_dir/CLAUDE.md"
+  printf '# Copilot\n' > "$_dir/.github/copilot-instructions.md"
+  printf '# Workflow\n' > "$_dir/.antigravity/rules/workflow.md"
+  printf '# Gatekeeper\n' > "$_dir/.antigravity/skills/streak-gatekeeper/SKILL.md"
+  printf '{}\n' > "$_dir/workflow.json"
   printf '# Review Checklist\n' > "$_dir/templates/REVIEW_CHECKLIST.md"
   printf '#!/bin/sh\nexit 0\n' > "$_dir/scripts/verify-streak.sh"
+  printf '#!/bin/sh\nexit 0\n' > "$_dir/.githooks/pre-push"
+  printf 'name: Guard\n' > "$_dir/templates/ci-streak-guard.yml"
+  printf 'name: Guard\n' > "$_dir/.github/workflows/streak-guard.yml"
   cat > "$_dir/LEARNINGS.md" <<'EOF'
 # Project Learnings
 
@@ -186,9 +197,20 @@ run_verifier "$R" --base main --skip-tdd
 assert_fail "all-digit SHA after commit keyword is rejected"
 
 R=$(new_repo)
+printf -- '- **[bad]** Regression from commit `0530291` → Avoid backticked all-digit SHA.\n' >> "$R/LEARNINGS.md"
+run_verifier "$R" --base main --skip-tdd
+assert_fail "backtick-wrapped all-digit SHA after commit keyword is rejected"
+
+R=$(new_repo)
 printf -- '- **[bad]** Seen at 0123456789abcdef0123456789abcdef01234567 → Avoid full SHA.\n' >> "$R/LEARNINGS.md"
 run_verifier "$R" --base main --skip-tdd
 assert_fail "40-char full hex SHA is rejected"
+
+# 4b. Indented sub-bullets do not inflate cap count
+R=$(new_repo)
+printf -- '- **[domain]** Top level entry → Rule.\n  - sub detail one\n  - sub detail two\n' >> "$R/LEARNINGS.md"
+run_verifier "$R" --base main --skip-tdd --max-learnings 1
+assert_pass "indented sub-bullets do not count against active entry cap"
 
 # 6. Throwaway spike/* branch block
 printf 'Case 6: Throwaway spike/* branch block\n'
@@ -242,9 +264,36 @@ EOF
 run_verifier "$R" --base main --skip-tdd
 assert_pass "sample-*-spec.md is ignored even when fully checked"
 
+R=$(new_repo)
+cat > "$R/specs/draft-spec.md" <<'EOF'
+# Draft Spec
+
+## 3. Acceptance Criteria
+
+- [x] **Criterion 1**: Agreed
+
+## 4. Streaks
+
+*(Pending decomposition)*
+EOF
+run_verifier "$R" --base main --skip-tdd
+assert_pass "draft spec with checked criteria and empty Streaks section passes"
+
 # 8. Governance tamper protection
 printf 'Case 8: Governance tamper protection\n'
-for gov_file in CORE_RULES.md templates/REVIEW_CHECKLIST.md scripts/verify-streak.sh; do
+for gov_file in \
+  CORE_RULES.md \
+  CLAUDE.md \
+  .github/copilot-instructions.md \
+  .antigravity/rules/workflow.md \
+  .antigravity/skills/streak-gatekeeper/SKILL.md \
+  workflow.json \
+  templates/REVIEW_CHECKLIST.md \
+  scripts/verify-streak.sh \
+  .githooks/pre-push \
+  templates/ci-streak-guard.yml \
+  .github/workflows/streak-guard.yml
+do
   R=$(new_repo)
   git -C "$R" checkout -q -b feat/tamper
   printf '\n# sneaky edit\n' >> "$R/$gov_file"
@@ -254,6 +303,15 @@ for gov_file in CORE_RULES.md templates/REVIEW_CHECKLIST.md scripts/verify-strea
   assert_fail "editing $gov_file fails by default"
   assert_output_contains "reports governance file $gov_file" "$gov_file"
 done
+
+# Rename bypass attempt on protected governance file
+R=$(new_repo)
+git -C "$R" checkout -q -b feat/rename-gov
+git -C "$R" mv scripts/verify-streak.sh scripts/disabled.sh
+git -C "$R" commit -q -m "chore: rename verifier"
+run_verifier "$R" --base main --skip-tdd
+assert_fail "renaming protected file fails governance check"
+assert_output_contains "reports renamed source governance file" "scripts/verify-streak.sh"
 
 R=$(new_repo)
 git -C "$R" checkout -q -b feat/gov-approved
@@ -265,6 +323,7 @@ assert_pass "--allow-governance downgrades governance tamper to pass"
 assert_output_contains "--allow-governance emits [WARN]" "[WARN]"
 
 STREAK_ALLOW_GOVERNANCE=1 run_verifier "$R" --base main --skip-tdd
+unset STREAK_ALLOW_GOVERNANCE
 assert_pass "STREAK_ALLOW_GOVERNANCE=1 downgrades governance tamper to pass"
 assert_output_contains "STREAK_ALLOW_GOVERNANCE=1 emits [WARN]" "[WARN]"
 
@@ -291,7 +350,7 @@ git -C "$R" commit -q -m "test(red): test after code"
 run_verifier "$R" --base main
 assert_fail "feat(green): before test(red): fails"
 
-# 9c. test(red): modifying non-test file
+# 9c. test(red): modifying non-test file (and rename bypass attempt)
 R=$(new_repo)
 git -C "$R" checkout -q -b feat/dirty-red
 printf 'echo prod\n' >> "$R/src/app.sh"
@@ -302,6 +361,14 @@ git -C "$R" add src/app.sh
 git -C "$R" commit -q -m "feat(green): pass"
 run_verifier "$R" --base main
 assert_fail "test(red): touching non-test file fails"
+
+R=$(new_repo)
+git -C "$R" checkout -q -b feat/rename-red
+git -C "$R" mv src/app.sh tests/moved.test.sh
+git -C "$R" commit -q -m "test(red): rename prod file into tests"
+run_verifier "$R" --base main
+assert_fail "test(red): renaming non-test file into tests/ fails"
+assert_output_contains "reports non-test rename source path" "src/app.sh"
 
 # 9d. Custom --test-regex override
 R=$(new_repo)
@@ -349,6 +416,44 @@ git -C "$R" add src/app.sh
 git -C "$R" commit -q -m "docs: smuggle production code"
 run_verifier "$R" --base main
 assert_fail "docs/* branch modifying non-markdown code does NOT skip TDD"
+
+R=$(new_repo)
+git -C "$R" checkout -q -b docs/sneaky-green
+printf '# note\n' > "$R/decisions/2026-12-29-note.md"
+git -C "$R" add decisions/2026-12-29-note.md
+git -C "$R" commit -q -m "feat(green): smuggle green commit on docs branch"
+run_verifier "$R" --base main
+assert_fail "docs/* branch with feat(green): commit does NOT skip TDD"
+
+R=$(new_repo)
+git -C "$R" checkout -q -b docs/tamper-rules
+printf '\n# sneaky rule change\n' >> "$R/CORE_RULES.md"
+git -C "$R" add CORE_RULES.md
+git -C "$R" commit -q -m "docs: weaken core rules"
+run_verifier "$R" --base main
+assert_fail "docs/* branch modifying CORE_RULES.md fails governance check"
+
+# 12. .githooks/pre-push stdin handling
+printf 'Case 12: .githooks/pre-push stdin handling\n'
+R=$(new_repo)
+cp "$REPO_ROOT/scripts/verify-streak.sh" "$R/scripts/verify-streak.sh"
+cp "$REPO_ROOT/.githooks/pre-push" "$R/.githooks/pre-push"
+git -C "$R" add scripts/verify-streak.sh .githooks/pre-push
+git -C "$R" commit -q -m "chore: install real verifier and hook"
+git -C "$R" checkout -q -b spike/experiment
+ZERO_OID='0000000000000000000000000000000000000000'
+HEAD_OID=$(git -C "$R" rev-parse HEAD)
+LAST_OUTPUT=$( (cd "$R" && printf '(delete) %s refs/heads/old-branch %s\n' "$ZERO_OID" "$HEAD_OID" | sh .githooks/pre-push) 2>&1 )
+LAST_STATUS=$?
+assert_pass "pre-push skips remote branch deletions even on spike/* branch"
+
+LAST_OUTPUT=$( (cd "$R" && printf 'refs/tags/v1.0.0 %s refs/tags/v1.0.0 %s\n' "$HEAD_OID" "$ZERO_OID" | sh .githooks/pre-push) 2>&1 )
+LAST_STATUS=$?
+assert_pass "pre-push skips tag pushes even on spike/* branch"
+
+LAST_OUTPUT=$( (cd "$R" && printf 'refs/heads/spike/experiment %s refs/heads/spike/experiment %s\n' "$HEAD_OID" "$ZERO_OID" | sh .githooks/pre-push) 2>&1 )
+LAST_STATUS=$?
+assert_fail "pre-push blocks pushing spike/* branch"
 
 # 11. Running directly on main
 printf 'Case 11: Running directly on main\n'
